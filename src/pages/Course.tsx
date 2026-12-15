@@ -30,7 +30,7 @@ export function Course() {
     <div>
       <PageHead title="Повний курс" sub="Сім рівнів від A0 до C2. Кожен рівень — модулі з послідовними уроками, практика після кожної теми, тест модуля і фінальний іспит." />
       <Tabs value={lvl} onChange={setLvl} items={LEVELS.map(l => [l, l] as [Level, string])} />
-      <Card className="mb-6 bg-gradient-to-br from-violet-600 to-indigo-700 !text-white !border-0">
+      <Card className="mb-6 !border-[#D4AF37]/50 !bg-gradient-to-br from-[#1f1808] to-[#080808] !text-white">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-4xl font-black">{lvl}</p>

@@ -63,7 +63,7 @@ export function League() {
 
   return (
     <div>
-      <section className={cx('relative mb-6 overflow-hidden rounded-[2rem] bg-gradient-to-br p-6 text-white shadow-xl sm:p-8', data ? L.bg : 'from-[#1e1b6b] to-[#3b1f8f]')}>
+      <section className={cx('relative mb-6 overflow-hidden rounded-[2rem] bg-gradient-to-br p-6 text-white shadow-xl sm:p-8', data ? L.bg : 'from-[#231a06] to-[#080808]')}>
         <div className="flex flex-wrap items-center gap-5">
           {data && <Shield i={data.league} size={84} />}
           <div className="min-w-[11rem] flex-1">
@@ -72,7 +72,7 @@ export function League() {
             <p className="mt-1 text-white/85">До кінця тижня: <b>{left}</b></p>
           </div>
           <div className="flex w-full items-center justify-between gap-4 rounded-2xl bg-white/15 px-5 py-3 backdrop-blur sm:block sm:w-auto sm:text-center">
-            <p className="text-xs uppercase text-white/75">Твоє місце<span className="block text-sm normal-case text-white/90">{weekXp(d)} XP за тиждень</span></p>
+            <p className="text-xs uppercase text-white/75">Твоє місце<span className="block text-sm normal-case text-white/85">{weekXp(d)} XP за тиждень</span></p>
             <p className="text-4xl font-black">{myRank ? `#${myRank}` : '—'}</p>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function League() {
                       {z === 'down' && rank === n - DEMOTE + 1 && <Divider tone="down" text="Зона пониження" />}
                       <div className={cx('flex items-center gap-3 px-5 py-3', me && 'bg-violet-50 dark:bg-violet-500/15')}>
                         <span className={cx('w-8 shrink-0 text-center text-lg font-black', rank === 1 ? 'text-amber-500' : rank === 2 ? 'text-slate-400' : rank === 3 ? 'text-orange-700' : 'text-slate-500')}>{rank}</span>
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 font-bold text-white">{r.name.slice(0, 1).toUpperCase()}</span>
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#F5D77A] to-[#B8962B] font-bold text-black">{r.name.slice(0, 1).toUpperCase()}</span>
                         <span className="min-w-0 flex-1 truncate font-semibold">{r.name}{me && <span className="text-violet-700 dark:text-cyan-300"> (ти)</span>}</span>
                         <span className="shrink-0 font-bold tabular-nums">{r.xp} XP</span>
                       </div>

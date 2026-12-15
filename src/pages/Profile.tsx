@@ -49,7 +49,7 @@ export function Profile() {
             <input value={d.settings.name} onChange={e => setSettings({ name: e.target.value.slice(0, 30) })} placeholder="Ім'я"
               className="mt-1 min-h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base font-normal outline-none focus:border-violet-500 dark:border-white/10 dark:bg-white/5" />
           </label>
-          <Setting label="Тема" value={d.settings.theme} items={[['system', 'Як у системі'], ['light', 'Світла'], ['dark', 'Темна']]} onChange={v => setSettings({ theme: v as 'system' })} />
+          <Setting label="Тема" value={d.settings.theme === 'light' ? 'light' : 'dark'} items={[['dark', 'Black & Gold (темна)'], ['light', 'Світла']]} onChange={v => setSettings({ theme: v as 'dark' })} />
           <Setting label="Вимова" value={d.settings.accent} items={[['en-GB', 'Британська'], ['en-US', 'Американська']]} onChange={v => setSettings({ accent: v as 'en-GB' })} />
           <Setting label="Ціль на день (XP)" value={String(d.settings.dailyGoal)} items={[['20', '20'], ['30', '30'], ['50', '50'], ['80', '80']]} onChange={v => setSettings({ dailyGoal: +v })} />
         </Card>
@@ -126,7 +126,7 @@ function Setting({ label, value, items, onChange }: { label: string; value: stri
     <div className="mt-4">
       <p className="mb-1 text-sm font-semibold">{label}</p>
       <div className="flex flex-wrap gap-1.5">{items.map(([k, l]) => (
-        <button key={k} onClick={() => onChange(k)} className={cx('min-h-10 rounded-xl px-3 text-sm font-semibold', value === k ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-white/10')}>{l}</button>
+        <button key={k} onClick={() => onChange(k)} className={cx('min-h-10 rounded-xl px-3 text-sm font-semibold', value === k ? 'bg-violet-500 text-black' : 'bg-slate-100 dark:bg-white/10')}>{l}</button>
       ))}</div>
     </div>
   );

@@ -112,12 +112,12 @@ function Review() {
         <span>{i + 1} з {queue.length}</span>
         <button className="min-h-10 font-semibold text-violet-700 dark:text-cyan-300" onClick={() => setDir(x => (x === 'en' ? 'uk' : 'en'))}>Напрям: {dir === 'en' ? 'EN → UA' : 'UA → EN'} ⇄</button>
       </div>
-      <button onClick={() => setShow(true)} className="block min-h-64 w-full rounded-[2rem] bg-gradient-to-br from-[#1e1b6b] to-[#0e6a8a] p-8 text-center text-white shadow-xl">
+      <button onClick={() => setShow(true)} className="block min-h-64 w-full rounded-[2rem] bg-gradient-to-br from-[#231a06] to-[#080808] border border-[#D4AF37]/40 p-8 text-center text-white shadow-xl">
         <p className="text-4xl font-black">{dir === 'en' ? w.en : w.uk}</p>
         {dir === 'en' && <p className="mt-1 text-white/70">[{w.ipa}]</p>}
         {show ? (
           <div className="mt-6 border-t border-white/20 pt-5">
-            <p className="text-2xl font-bold text-cyan-200">{dir === 'en' ? w.uk : w.en}</p>
+            <p className="text-2xl font-bold text-[#F5D77A]">{dir === 'en' ? w.uk : w.en}</p>
             <p className="mt-3 italic text-white/85">{w.ex[0]}</p>
             <p className="text-sm text-white/65">{w.ex[1]}</p>
           </div>

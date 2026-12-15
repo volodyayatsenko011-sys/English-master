@@ -5,8 +5,8 @@ export function Card({ children, className = '', onClick }: { children: ReactNod
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag onClick={onClick}
-      className={cx('rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm dark:border-white/10 dark:bg-[#161c40]',
-        onClick && 'block w-full transition hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-cyan-400 dark:hover:border-violet-400',
+      className={cx('rounded-3xl border border-[#E8DFC6] bg-white p-5 text-left shadow-sm dark:border-[#D4AF37]/15 dark:bg-[#171717]',
+        onClick && 'block w-full transition hover:-translate-y-0.5 hover:border-[#D4AF37] hover:shadow-lg hover:shadow-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-[#F5D77A] dark:hover:border-[#D4AF37]/70',
         className)}>
       {children}
     </Tag>
@@ -16,7 +16,7 @@ export function Card({ children, className = '', onClick }: { children: ReactNod
 export function Btn({ children, onClick, kind = 'main', className = '', disabled, type = 'button' }:
   { children: ReactNode; onClick?: () => void; kind?: 'main' | 'soft' | 'ghost' | 'ok' | 'bad'; className?: string; disabled?: boolean; type?: 'button' | 'submit' }) {
   const k = {
-    main: 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/25 hover:brightness-110',
+    main: 'bg-gradient-to-b from-[#F5D77A] to-[#D4AF37] text-black shadow-md shadow-[#D4AF37]/30 hover:brightness-110',
     soft: 'bg-violet-100 text-violet-800 hover:bg-violet-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/15',
     ghost: 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10',
     ok: 'bg-emerald-600 text-white hover:bg-emerald-500',
@@ -24,7 +24,7 @@ export function Btn({ children, onClick, kind = 'main', className = '', disabled
   }[kind];
   return (
     <button type={type} disabled={disabled} onClick={onClick}
-      className={cx('inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 py-2.5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400', k, className)}>
+      className={cx('inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 py-2.5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5D77A]', k, className)}>
       {children}
     </button>
   );
@@ -33,7 +33,7 @@ export function Btn({ children, onClick, kind = 'main', className = '', disabled
 export function Pill({ children, tone = 'violet' }: { children: ReactNode; tone?: 'violet' | 'cyan' | 'green' | 'slate' | 'amber' | 'rose' }) {
   const t = {
     violet: 'bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-200',
-    cyan: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-400/15 dark:text-cyan-200',
+    cyan: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-400/15 dark:text-[#F5D77A]',
     green: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200',
     slate: 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300',
     amber: 'bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200',
@@ -55,7 +55,7 @@ export function Ring({ value, size = 96, label }: { value: number; size?: number
   return (
     <div className="relative inline-grid place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stopColor="#8b5cf6" /><stop offset="1" stopColor="#22d3ee" /></linearGradient></defs>
+        <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stopColor="#D4AF37" /><stop offset="1" stopColor="#F5D77A" /></linearGradient></defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="9" className="stroke-slate-200 dark:stroke-white/10" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="9" stroke="url(#rg)" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c - (c * Math.min(100, value)) / 100} className="transition-all duration-700" />
@@ -104,7 +104,7 @@ export function Tabs<T extends string>({ value, items, onChange }: { value: T; i
       {items.map(([k, label]) => (
         <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}
           className={cx('min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition',
-            value === k ? 'bg-violet-600 text-white shadow' : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-violet-300 dark:bg-white/5 dark:text-slate-200 dark:ring-white/10')}>
+            value === k ? 'bg-violet-500 text-black shadow' : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-violet-300 dark:bg-white/5 dark:text-slate-200 dark:ring-white/10')}>
           {label}
         </button>
       ))}

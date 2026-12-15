@@ -84,7 +84,7 @@ export function Practice() {
         <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">Усі вправи обраної теми та уроків, де вона вивчається.</p>
         <div className="flex flex-wrap gap-3">
           <select value={topic} onChange={e => setTopic(e.target.value)} aria-label="Тема"
-            className="min-h-11 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 text-base dark:border-white/10 dark:bg-[#161c40]">
+            className="min-h-11 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 text-base dark:border-white/10 dark:bg-[#171717]">
             {GRAMMAR.map(t => <option key={t.id} value={t.id}>{t.level} · {t.title}</option>)}
           </select>
           <Btn onClick={() => {

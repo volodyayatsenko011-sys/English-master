@@ -1,8 +1,20 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  /* ENGLISH MASTER — Black & Gold. Акцентні шкали Tailwind перевизначені на золото. */
+  --color-violet-50: #FBF7EA; --color-violet-100: #F6EDCB; --color-violet-200: #EEDC9C; --color-violet-300: #F5D77A;
+  --color-violet-400: #E4C352; --color-violet-500: #D4AF37; --color-violet-600: #B8962B; --color-violet-700: #7A6114;
+  --color-violet-800: #5E4A0F; --color-violet-900: #3F320A;
+  --color-indigo-500: #A8862A; --color-indigo-600: #8C6D1A; --color-indigo-700: #5E4A0F;
+  --color-cyan-50: #FCF8EC; --color-cyan-100: #F8EFD2; --color-cyan-200: #F3E2AE; --color-cyan-300: #F5D77A;
+  --color-cyan-400: #F5D77A; --color-cyan-500: #E6C35A; --color-cyan-600: #8C6D1A; --color-cyan-800: #5E4A0F; --color-cyan-900: #3F320A;
+  --color-gold: #D4AF37; --color-gold-light: #F5D77A; --color-graphite: #171717; --color-ink: #080808;
+}
+
+
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: #080808; font-family: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
 * { min-width: 0; }
 input, textarea, select { font-size: 16px; } /* без автозуму в Safari на iPhone */
 .fade { animation: fade .35s ease; }

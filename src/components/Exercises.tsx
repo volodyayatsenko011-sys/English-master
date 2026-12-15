@@ -192,7 +192,7 @@ export function Summary({ results, total, onExit, finishLabel }: { results: Resu
   const wrong = results.filter(r => !r.ok);
   return (
     <div>
-      <div className="rounded-3xl bg-gradient-to-br from-violet-600 to-indigo-700 p-6 text-white">
+      <div className="rounded-3xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#1f1808] to-[#080808] p-6 text-white">
         <p className="text-sm font-semibold opacity-80">Результат</p>
         <p className="text-4xl font-extrabold">{score} / {total} · {p}%</p>
         <p className="mt-1 opacity-90">{p >= 90 ? 'Відмінно! Тема засвоєна.' : p >= 70 ? 'Добре! Кілька моментів варто повторити.' : p >= 50 ? 'Непогано, але тему варто повторити.' : 'Поверніся до пояснення і спробуй ще раз.'}</p>

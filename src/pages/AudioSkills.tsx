@@ -15,7 +15,7 @@ function AccentSwitch() {
   return (
     <div className="flex items-center gap-1 rounded-2xl bg-white p-1 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10" role="group" aria-label="Акцент озвучення">
       {(['en-GB', 'en-US'] as const).map(a => (
-        <button key={a} onClick={() => setSettings({ accent: a })} className={cx('min-h-10 rounded-xl px-3 text-sm font-bold', d.settings.accent === a ? 'bg-violet-600 text-white' : '')}>{a === 'en-GB' ? 'British' : 'American'}</button>
+        <button key={a} onClick={() => setSettings({ accent: a })} className={cx('min-h-10 rounded-xl px-3 text-sm font-bold', d.settings.accent === a ? 'bg-violet-500 text-black' : '')}>{a === 'en-GB' ? 'British' : 'American'}</button>
       ))}
     </div>
   );
@@ -68,7 +68,7 @@ function DialogueView({ id, onBack }: { id: string; onBack: () => void }) {
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <Btn onClick={() => (cur >= 0 ? (stopSpeak(), setCur(-1)) : speakLines(x.lines, setCur, rate))}>{cur >= 0 ? '■ Стоп' : '▶ Слухати діалог'}</Btn>
             <label className="flex items-center gap-2 text-sm font-semibold">Швидкість
-              <select value={rate} onChange={e => setRate(+e.target.value)} className="min-h-10 rounded-xl border border-slate-200 bg-white px-2 text-base dark:border-white/10 dark:bg-[#161c40]">
+              <select value={rate} onChange={e => setRate(+e.target.value)} className="min-h-10 rounded-xl border border-slate-200 bg-white px-2 text-base dark:border-white/10 dark:bg-[#171717]">
                 <option value={0.7}>повільно</option><option value={0.9}>нормально</option><option value={1.05}>швидко</option>
               </select>
             </label>
@@ -81,7 +81,7 @@ function DialogueView({ id, onBack }: { id: string; onBack: () => void }) {
           {text && (
             <ul className="space-y-2">
               {x.lines.map((l, i) => (
-                <li key={i} className={cx('flex gap-2 rounded-2xl p-2.5 transition', cur === i && 'bg-cyan-50 ring-2 ring-cyan-400 dark:bg-cyan-400/10')}>
+                <li key={i} className={cx('flex gap-2 rounded-2xl p-2.5 transition', cur === i && 'bg-cyan-50 ring-2 ring-[#D4AF37] dark:bg-cyan-400/10')}>
                   <span className={cx('h-fit shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold', speakers.indexOf(l.s) % 2 ? 'bg-cyan-100 text-cyan-800 dark:bg-cyan-400/20 dark:text-cyan-100' : 'bg-violet-100 text-violet-800 dark:bg-violet-500/25 dark:text-violet-100')}>{l.s}</span>
                   <div className="min-w-0 flex-1"><p className="font-semibold">{l.en}</p>{tr && <p className="text-sm text-slate-600 dark:text-slate-400">{l.uk}</p>}</div>
                   <Say text={l.en} />
@@ -112,7 +112,7 @@ function Dictation() {
   const reset = (l: 'A0' | 'A1') => { setLvl(l); setI(0); setVal(''); setRes(null); setScore(0); };
   return (
     <Card className="max-w-2xl">
-      <div className="mb-4 flex gap-2">{(['A0', 'A1'] as const).map(l => <button key={l} onClick={() => reset(l)} className={cx('min-h-10 rounded-xl px-4 font-bold', l === lvl ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-white/10')}>{l}</button>)}</div>
+      <div className="mb-4 flex gap-2">{(['A0', 'A1'] as const).map(l => <button key={l} onClick={() => reset(l)} className={cx('min-h-10 rounded-xl px-4 font-bold', l === lvl ? 'bg-violet-500 text-black' : 'bg-slate-100 dark:bg-white/10')}>{l}</button>)}</div>
       {done ? (
         <div><p className="text-2xl font-bold">Результат: {score} / {list.length}</p><Btn className="mt-4" onClick={() => reset(lvl)}>Ще раз</Btn></div>
       ) : (
@@ -154,7 +154,7 @@ export function Speaking() {
         <div className="grid gap-3 md:grid-cols-2">
           {SOUNDS.map(s => (
             <Card key={s.ipa}>
-              <div className="flex items-center gap-3"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-xl font-black text-white">/{s.ipa}/</span><div><p className="text-lg font-bold">{s.title}</p><p className="text-sm text-slate-600 dark:text-slate-400">{s.tip}</p></div></div>
+              <div className="flex items-center gap-3"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#F5D77A] to-[#B8962B] text-xl font-black text-black">/{s.ipa}/</span><div><p className="text-lg font-bold">{s.title}</p><p className="text-sm text-slate-600 dark:text-slate-400">{s.tip}</p></div></div>
               <div className="mt-3 flex flex-wrap gap-2">{s.words.map(w => (
                 <button key={w} onClick={() => speak(w, { rate: 0.75 })} className="min-h-10 rounded-xl bg-slate-100 px-3 font-semibold hover:bg-violet-100 dark:bg-white/10 dark:hover:bg-white/15">🔊 {w}</button>
               ))}</div>
@@ -205,7 +205,7 @@ function Situations() {
     <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
       <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col">
         {SITUATIONS.map(x => (
-          <button key={x.id} onClick={() => setOpen(x.id)} className={cx('min-h-12 shrink-0 rounded-2xl px-4 text-left font-semibold', x.id === open ? 'bg-violet-600 text-white' : 'bg-white ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10')}>
+          <button key={x.id} onClick={() => setOpen(x.id)} className={cx('min-h-12 shrink-0 rounded-2xl px-4 text-left font-semibold', x.id === open ? 'bg-violet-500 text-black' : 'bg-white ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10')}>
             {x.title} <span className="text-xs opacity-70">{x.level}{d.done[x.id] != null ? ' · ✓' : ''}</span>
           </button>
         ))}

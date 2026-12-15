@@ -22,7 +22,7 @@ export function Grammar() {
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Пошук теми…" aria-label="Пошук теми"
           className="min-h-11 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-4 text-base outline-none focus:border-violet-500 dark:border-white/10 dark:bg-white/5" />
         <select value={lvl} onChange={e => setLvl(e.target.value)} aria-label="Рівень"
-          className="min-h-11 rounded-2xl border border-slate-200 bg-white px-3 text-base dark:border-white/10 dark:bg-[#161c40]">
+          className="min-h-11 rounded-2xl border border-slate-200 bg-white px-3 text-base dark:border-white/10 dark:bg-[#171717]">
           <option value="all">Усі рівні</option>{LEVELS.map(l => <option key={l}>{l}</option>)}
         </select>
       </div>
@@ -100,7 +100,7 @@ export function TopicPage({ id }: { id: string }) {
           </nav>
           <div className="space-y-5">
             <Card><h2 id="s-explain" className="mb-3 text-xl font-bold">Детальне пояснення</h2><Prose text={t.explain} /></Card>
-            <div id="s-simple" className="rounded-3xl bg-gradient-to-br from-violet-600 to-cyan-600 p-6 text-white">
+            <div id="s-simple" className="rounded-3xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#1f1808] to-[#080808] p-6 text-white">
               <p className="text-sm font-semibold uppercase opacity-80">Простими словами</p>
               <p className="mt-1 text-lg font-semibold leading-relaxed">{t.simple}</p>
             </div>

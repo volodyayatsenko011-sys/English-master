@@ -62,7 +62,7 @@ export function fresh(): UserData {
   return {
     version: 1,
     createdAt: new Date().toISOString(),
-    settings: { theme: 'system', accent: 'en-GB', dailyGoal: 30, name: '' },
+    settings: { theme: 'dark', accent: 'en-GB', dailyGoal: 30, name: '' },
     lessons: {}, topics: {}, tests: [], words: {}, days: {}, history: [], done: {},
   };
 }

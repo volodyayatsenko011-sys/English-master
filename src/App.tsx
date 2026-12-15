@@ -76,7 +76,9 @@ function useTheme(pref: 'system' | 'light' | 'dark') {
       return () => m.removeEventListener('change', f);
     } catch { return undefined; }
   }, []);
-  return pref === 'system' ? sys : pref === 'dark';
+  // Black & Gold: темна тема — основна; світла лише якщо обрана явно
+  void sys;
+  return pref !== 'light';
 }
 
 export function App() {
@@ -117,18 +119,18 @@ export function App() {
 
   return (
     <div className={cx(dark && 'dark')}>
-      <div className="min-h-dvh bg-[#f4f5ff] text-slate-900 dark:bg-[#0a0e24] dark:text-slate-100">
+      <div className="min-h-dvh bg-[#F7F4EC] text-slate-900 dark:bg-[#080808] dark:text-slate-100">
         {/* Бічна панель (комп'ютер) */}
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white/80 px-4 py-6 backdrop-blur lg:flex dark:border-white/10 dark:bg-[#0d1230]/80">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white/80 px-4 py-6 backdrop-blur lg:flex dark:border-white/10 dark:bg-[#0c0c0c]/85">
           <a href="/home" className="mb-8 flex items-center gap-2.5 px-2">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 text-lg font-black text-white">E</span>
-            <span className="text-lg font-black tracking-tight">ENGLISH<br /><span className="text-violet-600 dark:text-cyan-300">MASTER</span></span>
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-[#F5D77A] to-[#B8962B] text-lg font-black text-black">E</span>
+            <span className="text-lg font-black tracking-tight">ENGLISH<br /><span className="text-violet-700 dark:text-cyan-300">MASTER</span></span>
           </a>
           <nav className="flex flex-col gap-1 overflow-y-auto" aria-label="Розділи">
             {NAV.map(([k, label]) => (
               <a key={k} href={`/${k}`} aria-current={section === k ? 'page' : undefined}
                 className={cx('flex min-h-11 items-center gap-3 rounded-2xl px-3 font-semibold transition',
-                  section === k ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5')}>
+                  section === k ? 'bg-gradient-to-b from-[#F5D77A] to-[#D4AF37] text-black shadow-md shadow-[#D4AF37]/30' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5')}>
                 <Icon name={k === 'progress' ? 'progress' : k} /> {label}
               </a>
             ))}
@@ -136,10 +138,10 @@ export function App() {
         </aside>
 
         {/* Верхня панель (телефон) */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur lg:hidden dark:border-white/10 dark:bg-[#0d1230]/85" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur lg:hidden dark:border-white/10 dark:bg-[#0c0c0c]/90" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
           <a href="/home" className="flex items-center gap-2 font-black tracking-tight">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-white">E</span>
-            ENGLISH <span className="text-violet-600 dark:text-cyan-300">MASTER</span>
+            <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-[#F5D77A] to-[#B8962B] text-black">E</span>
+            ENGLISH <span className="text-violet-700 dark:text-cyan-300">MASTER</span>
           </a>
           <a href="/progress" className="grid h-11 w-11 place-items-center rounded-full text-slate-600 dark:text-slate-300" aria-label="Мій прогрес"><Icon name="progress" /></a>
         </header>
@@ -149,25 +151,25 @@ export function App() {
         </main>
 
         {/* Нижня навігація (телефон) */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/90 backdrop-blur lg:hidden dark:border-white/10 dark:bg-[#0d1230]/90" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Основна навігація">
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/90 backdrop-blur lg:hidden dark:border-white/10 dark:bg-[#0c0c0c]/95" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Основна навігація">
           <div className="grid grid-cols-5">
             {MOBILE.map(k => (
-              <a key={k} href={`/${k}`} className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', section === k ? 'text-violet-600 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400')}>
+              <a key={k} href={`/${k}`} className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', section === k ? 'text-violet-700 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400')}>
                 <Icon name={k} className="h-6 w-6" />{NAV.find(n => n[0] === k)![1]}
               </a>
             ))}
             <button onClick={() => setMore(m => !m)} aria-expanded={more}
-              className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', more || !MOBILE.includes(section) ? 'text-violet-600 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400')}>
+              className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', more || !MOBILE.includes(section) ? 'text-violet-700 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400')}>
               <Icon name="more" className="h-6 w-6" />Ще
             </button>
           </div>
         </nav>
         {more && (
           <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setMore(false)}>
-            <div className="absolute inset-x-3 rounded-3xl bg-white p-3 shadow-2xl dark:bg-[#161c40]" style={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }} onClick={e => e.stopPropagation()}>
+            <div className="absolute inset-x-3 rounded-3xl bg-white p-3 shadow-2xl dark:bg-[#171717]" style={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }} onClick={e => e.stopPropagation()}>
               <div className="grid grid-cols-3 gap-2">
                 {NAV.filter(([k]) => !MOBILE.includes(k)).map(([k, label]) => (
-                  <a key={k} href={`/${k}`} className={cx('flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl text-xs font-semibold', section === k ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-white/5')}>
+                  <a key={k} href={`/${k}`} className={cx('flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl text-xs font-semibold', section === k ? 'bg-violet-500 text-black' : 'bg-slate-100 dark:bg-white/5')}>
                     <Icon name={k} className="h-6 w-6" />{label}
                   </a>
                 ))}

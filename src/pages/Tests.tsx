@@ -16,11 +16,11 @@ export function Tests() {
     <div>
       <PageHead title="Тести та іспити" sub="Автоматична перевірка, оцінка і пояснення кожної помилки після завершення. Під час тесту підказок немає — як на справжньому іспиті." />
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="border-0 bg-gradient-to-br from-violet-600 to-indigo-700 !text-white lg:col-span-1">
+        <Card className="!border-[#D4AF37]/50 !bg-gradient-to-br from-[#1f1808] to-[#080808] !text-white lg:col-span-1">
           <p className="text-sm font-semibold opacity-80">Тест визначення рівня</p>
           <p className="mt-1 text-2xl font-extrabold">30 питань · A1–C2</p>
           <p className="mt-1 text-white/85">{d.placement ? `Твій результат: ${d.placement.level} (${fmtDate(d.placement.at)})` : 'Близько 10 хвилин. Покаже, з якого рівня почати.'}</p>
-          <a href="/test-placement"><Btn className="mt-4 !bg-white !from-white !to-white !text-violet-800">{d.placement ? 'Пройти ще раз' : 'Почати тест'}</Btn></a>
+          <a href="/test-placement"><Btn className="mt-4">{d.placement ? 'Пройти ще раз' : 'Почати тест'}</Btn></a>
         </Card>
         <Card className="lg:col-span-2">
           <h2 className="mb-3 text-xl font-bold">Фінальні іспити рівнів</h2>

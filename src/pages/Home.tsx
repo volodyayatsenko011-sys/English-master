@@ -25,24 +25,24 @@ export function Home() {
   return (
     <div className="space-y-6">
       {/* Герой */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1e1b6b] via-[#3b1f8f] to-[#0e6a8a] p-6 text-white shadow-xl sm:p-9">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-cyan-400/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-violet-500/30 blur-3xl" />
+      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#231a06] via-[#0c0c0c] to-[#080808] border border-[#D4AF37]/40 p-6 text-white shadow-xl sm:p-9">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-[#D4AF37]/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-[#F5D77A]/10 blur-3xl" />
         <div className="relative grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
           <div>
-            <p className="font-semibold text-cyan-200">{hi}{d.settings.name ? `, ${d.settings.name}` : ''}!</p>
+            <p className="font-semibold text-[#F5D77A]">{hi}{d.settings.name ? `, ${d.settings.name}` : ''}!</p>
             <h1 className="mt-1 text-3xl font-extrabold leading-tight sm:text-5xl">{isNew ? 'Англійська від нуля до C2' : 'Продовжимо навчання?'}</h1>
             <p className="mt-3 max-w-xl text-white/85">
               {isNew ? 'Пройди короткий тест рівня або починай з першого уроку A0. Увесь прогрес зберігається автоматично.' : `Твій поточний рівень — ${lvl}. ${next[0] ? `Наступний урок: «${next[0].title}».` : 'Усі доступні уроки пройдено!'}`}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              {next[0] && <a href={`/lesson-${next[0].id}`}><Btn className="bg-white !from-white !to-white !text-violet-800">{isNew ? 'Почати з уроку 1' : 'Продовжити урок'} →</Btn></a>}
-              {!d.placement && <a href="/test-placement"><Btn kind="soft" className="!bg-white/15 !text-white">Тест визначення рівня</Btn></a>}
+              {next[0] && <a href={`/lesson-${next[0].id}`}><Btn>{isNew ? 'Почати з уроку 1' : 'Продовжити урок'} →</Btn></a>}
+              {!d.placement && <a href="/test-placement"><Btn kind="soft" className="!border !border-[#D4AF37]/50 !bg-transparent !text-[#F5D77A]">Тест визначення рівня</Btn></a>}
             </div>
           </div>
           <div className="flex items-center gap-5 rounded-3xl bg-white/10 p-4 backdrop-blur">
             <div className="text-center"><p className="text-xs uppercase text-white/70">Рівень</p><p className="text-5xl font-black">{lvl}</p></div>
-            <div className="text-white [&_.stroke-slate-200]:stroke-white/20 [&_.text-slate-500]:!text-white/75"><Ring value={cs.pct} label="курсу A0–A1" /></div>
+            <div className="text-white [&_.stroke-slate-200]:stroke-white/15 [&_.text-slate-500]:!text-white/75"><Ring value={cs.pct} label="курсу A0–A1" /></div>
           </div>
         </div>
       </section>
@@ -69,7 +69,7 @@ export function Home() {
               <div className="flex gap-1.5" role="group" aria-label="Ціль на день">
                 {[20, 30, 50, 80].map(g => (
                   <button key={g} onClick={() => setSettings({ dailyGoal: g })}
-                    className={cx('min-h-10 rounded-xl px-3 text-sm font-bold', g === goal ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-white/10')}>{g}</button>
+                    className={cx('min-h-10 rounded-xl px-3 text-sm font-bold', g === goal ? 'bg-violet-500 text-black' : 'bg-slate-100 dark:bg-white/10')}>{g}</button>
                 ))}
               </div>
             </div>
@@ -110,7 +110,7 @@ export function Home() {
         <div className="space-y-6">
           <a href="/league" className="flex items-center gap-4 rounded-3xl bg-gradient-to-br from-[#8a4f24] via-[#a8741a] to-[#e0a72e] p-5 text-white shadow-md transition hover:-translate-y-0.5">
             <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden><path d="M24 3 42 9v13c0 11-7.6 19.2-18 23C13.6 41.2 6 33 6 22V9z" fill="#fff" opacity=".25" /><path d="m24 14 3 6.2 6.8.9-5 4.7 1.3 6.7L24 29.3l-6.1 3.2 1.3-6.7-5-4.7 6.8-.9z" fill="#fff" /></svg>
-            <span className="min-w-0 flex-1"><b className="block text-lg">Ліга тижня</b><span className="text-sm text-white/90">{weekXp(d)} XP цього тижня · змагайся з іншими</span></span>
+            <span className="min-w-0 flex-1"><b className="block text-lg">Ліга тижня</b><span className="text-sm text-white/85">{weekXp(d)} XP цього тижня · змагайся з іншими</span></span>
             <span className="text-xl font-bold">→</span>
           </a>
           <CalendarCard />
@@ -173,8 +173,8 @@ export function CalendarCard() {
             <div key={i} title={info ? `${info.xp} XP, ${info.ex} відповідей` : ''}
               className={cx('grid aspect-square place-items-center rounded-lg text-[13px] font-semibold',
                 lvl === 0 && 'text-slate-400', lvl === 1 && 'bg-violet-200 text-violet-900 dark:bg-violet-500/30 dark:text-violet-100',
-                lvl === 2 && 'bg-violet-400 text-white dark:bg-violet-500/70', lvl === 3 && 'bg-gradient-to-br from-violet-600 to-cyan-500 text-white',
-                k === today() && 'ring-2 ring-cyan-400')}>{n}</div>
+                lvl === 2 && 'bg-violet-400 text-white dark:bg-violet-500/70', lvl === 3 && 'bg-gradient-to-br from-[#F5D77A] to-[#B8962B] text-black',
+                k === today() && 'ring-2 ring-[#D4AF37]')}>{n}</div>
           );
         })}
       </div>
