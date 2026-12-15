@@ -11,7 +11,7 @@ import { sitemapXml, robotsTxt } from './seo.routes';
  */
 const SITE_URL = (
   process.env.SITE_URL ||
-  'https://english-masters.com.ua'
+  'https://www.english-masters.com.ua'
 ).replace(/\/+$/, '');
 
 function seo(): Plugin {
