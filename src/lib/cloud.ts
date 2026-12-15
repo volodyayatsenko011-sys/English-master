@@ -29,10 +29,15 @@ export const cloud = {
 };
 export const useCloud = () => useSyncExternalStore(cloud.subscribe, cloud.get, cloud.get);
 
+/** Функції, які викликаються після кожного успішного збереження в хмару (наприклад, рейтинг). */
+const afterPush = new Set<() => void>();
+export const onPushed = (f: () => void) => { afterPush.add(f); return () => { afterPush.delete(f); }; };
+const notifyPushed = () => afterPush.forEach(f => { try { f(); } catch { /* */ } });
+
 // ---------------- HTTP ----------------
 class ApiError extends Error {}
 
-async function api(path: string, init: RequestInit & { auth?: boolean } = {}) {
+export async function api(path: string, init: RequestInit & { auth?: boolean } = {}) {
   const headers: Record<string, string> = { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json', ...(init.headers as Record<string, string>) };
   if (init.auth) headers.Authorization = `Bearer ${(await token()) ?? ''}`;
   const res = await fetch(SUPABASE_URL + path, { ...init, headers });
@@ -184,6 +189,7 @@ export async function sync() {
     applying = false;
     await push(merged);
     set({ status: 'ok', lastSync: new Date().toISOString(), message: '' });
+    notifyPushed();
   } catch (e) {
     applying = false;
     set({ status: 'error', message: e instanceof Error ? e.message : 'Не вдалося синхронізувати.' });
@@ -202,7 +208,7 @@ function schedulePush() {
   clearTimeout(pushTimer);
   pushTimer = setTimeout(async () => {
     if (!session || busy) return;
-    try { await push(store.get()); set({ status: 'ok', lastSync: new Date().toISOString(), message: '' }); }
+    try { await push(store.get()); set({ status: 'ok', lastSync: new Date().toISOString(), message: '' }); notifyPushed(); }
     catch { set({ status: navigator.onLine === false ? 'offline' : 'error' }); }
   }, 2500);
 }

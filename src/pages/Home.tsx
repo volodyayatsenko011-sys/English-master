@@ -6,6 +6,7 @@ import { Card, Btn, Bar, Ring, Pill } from '../components/ui';
 import { MODULES } from '../data/course';
 import { cx, fmtDate } from '../lib/util';
 import { SaveProgressBanner } from '../components/Account';
+import { weekXp } from '../lib/league';
 
 export function Home() {
   const d = useData();
@@ -107,6 +108,11 @@ export function Home() {
         </div>
 
         <div className="space-y-6">
+          <a href="/league" className="flex items-center gap-4 rounded-3xl bg-gradient-to-br from-[#8a4f24] via-[#a8741a] to-[#e0a72e] p-5 text-white shadow-md transition hover:-translate-y-0.5">
+            <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden><path d="M24 3 42 9v13c0 11-7.6 19.2-18 23C13.6 41.2 6 33 6 22V9z" fill="#fff" opacity=".25" /><path d="m24 14 3 6.2 6.8.9-5 4.7 1.3 6.7L24 29.3l-6.1 3.2 1.3-6.7-5-4.7 6.8-.9z" fill="#fff" /></svg>
+            <span className="min-w-0 flex-1"><b className="block text-lg">Ліга тижня</b><span className="text-sm text-white/90">{weekXp(d)} XP цього тижня · змагайся з іншими</span></span>
+            <span className="text-xl font-bold">→</span>
+          </a>
           <CalendarCard />
           <Card>
             <h2 className="mb-3 text-xl font-bold">Історія навчання</h2>

@@ -12,6 +12,7 @@ import { Listening, Speaking } from './pages/AudioSkills';
 import { Reading, TextPage, Writing, WritePage } from './pages/TextSkills';
 import { Tests, TestPage } from './pages/Tests';
 import { Profile } from './pages/Profile';
+import { League } from './pages/League';
 
 const ICONS: Record<string, string> = {
   home: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -25,6 +26,7 @@ const ICONS: Record<string, string> = {
   writing: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   tests: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8',
   progress: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  league: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
 };
 
@@ -38,7 +40,7 @@ export function Icon({ name, className = '' }: { name: string; className?: strin
 
 export const NAV: [string, string][] = [
   ['home', 'Головна'], ['course', 'Курс'], ['grammar', 'Граматика'], ['dict', 'Словник'], ['practice', 'Практика'],
-  ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', 'Тести'], ['progress', 'Мій прогрес'],
+  ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', 'Тести'], ['league', 'Ліга'], ['progress', 'Мій прогрес'],
 ];
 const MOBILE = ['home', 'course', 'grammar', 'practice'];
 const SECTION: Record<string, string> = { lesson: 'course', topic: 'grammar', text: 'reading', write: 'writing', test: 'tests' };
@@ -103,6 +105,7 @@ export function App() {
     case 'tests': page = <Tests />; break;
     case 'test': page = <TestPage id={arg} />; break;
     case 'progress': page = <Profile />; break;
+    case 'league': page = <League />; break;
     default: page = <Home />;
   }
 
