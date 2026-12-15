@@ -7,12 +7,11 @@ import { sitemapXml, robotsTxt } from './seo.routes';
 
 /**
  * Адреса сайту для canonical, Open Graph, sitemap.xml і robots.txt.
- * Пріоритет: змінна SITE_URL → домен продакшену Vercel → запасний варіант.
+ * Пріоритет: змінна SITE_URL → основний домен сайту.
  */
 const SITE_URL = (
   process.env.SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
-  'https://english-master.vercel.app'
+  'https://english-masters.com.ua'
 ).replace(/\/+$/, '');
 
 function seo(): Plugin {

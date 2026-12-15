@@ -137,7 +137,7 @@ Vercel → Project → **Settings → Domains** → додай домен і н�
 - `index.html`: мета-теги, Open Graph, Twitter Card, JSON-LD (`WebSite`, `Course`), `noscript`-опис.
 - `sitemap.xml` генерується з даних курсу під час кожної збірки (`seo.routes.ts`): нові уроки й теми потрапляють туди автоматично.
 - `robots.txt` дозволяє індексацію і вказує на sitemap; закриває особистий кабінет `/progress`.
-- Адреса сайту визначається так: `SITE_URL` → домен продакшену Vercel (`VERCEL_PROJECT_PRODUCTION_URL`) → `https://english-master.vercel.app`.
+- Адреса сайту: `https://english-masters.com.ua` (змінюється у `vite.config.ts` або змінною `SITE_URL`).
 
 Після публікації додай сайт у [Google Search Console](https://search.google.com/search-console) і надішли `https://твій-сайт/sitemap.xml`.
 
