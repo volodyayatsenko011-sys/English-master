@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useCloud } from '../lib/cloud';
 import { useData, setSettings } from '../lib/store';
 import { LEAGUES, PROMOTE, DEMOTE, MIN_FOR_DEMOTE, weekEnd, weekXp, displayName, loadLeague, loadAllTime, publishStats, type Row, type PlayerRow } from '../lib/league';
-import { Card, Btn, PageHead, Tabs, Empty } from '../components/ui';
+import { Card, Btn, Tabs, Empty } from '../components/ui';
 import { cx } from '../lib/util';
 
 function useCountdown() {
@@ -13,13 +13,24 @@ function useCountdown() {
   return d > 0 ? `${d} дн ${h} год` : `${h} год ${m} хв`;
 }
 
-function Shield({ i, size = 56 }: { i: number; size?: number }) {
+/** Унікальна емблема кожної ліги: форма ускладнюється з кожним рівнем. */
+const SHAPES = [
+  'M24 4 40 10v12c0 10-7 18-16 22C15 40 8 32 8 22V10z',                          // щит
+  'M24 3 41 9v13c0 11-7.6 19-17 23C14.6 41 7 33 7 22V9zM2 14l5 2v9l-5-3zM46 14l-5 2v9l5-3z', // щит з крилами
+  'M8 36 6 14l10 8 8-14 8 14 10-8-2 22z',                                           // корона
+  'M24 2 44 16 37 44H11L4 16z',                                                      // п'ятикутний кристал
+  'M12 6h24l10 12-22 28L2 18z',                                                      // діамант
+];
+export function Shield({ i, size = 56, glow }: { i: number; size?: number; glow?: boolean }) {
   const L = LEAGUES[i];
+  const id = `lg${i}`;
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
-      <path d="M24 3 42 9v13c0 11-7.6 19.2-18 23C13.6 41.2 6 33 6 22V9z" fill={L.color} />
-      <path d="M24 3 42 9v13c0 11-7.6 19.2-18 23z" fill="#000" opacity=".15" />
-      <path d="m24 14 3 6.2 6.8.9-5 4.7 1.3 6.7L24 29.3l-6.1 3.2 1.3-6.7-5-4.7 6.8-.9z" fill="#fff" opacity=".92" />
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden className={glow ? 'fx-glow rounded-full' : undefined}>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".45" stopColor={L.color} /><stop offset="1" stopColor="#000" stopOpacity=".55" /></linearGradient></defs>
+      <path d={SHAPES[i]} fill={L.color} />
+      <path d={SHAPES[i]} fill={`url(#${id})`} stroke="#F5D77A" strokeOpacity=".6" strokeWidth="1" />
+      {i === 4 && <path d="M12 6l6 12h12l6-12M2 18h44M18 18l6 28 6-28" fill="none" stroke="#fff" strokeOpacity=".5" />}
+      <text x="24" y={i === 2 ? 31 : 28} textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff" fontFamily="Exo 2, sans-serif">{['I', 'II', 'III', 'IV', 'V'][i]}</text>
     </svg>
   );
 }
@@ -45,8 +56,12 @@ export function League() {
   if (!c.user) {
     return (
       <div>
-        <PageHead title="Ліга" sub="Змагайся з іншими учнями: заробляй XP за тиждень, піднімайся з Бронзової до Діамантової ліги." />
-        <div className="mb-6 flex flex-wrap justify-center gap-3">{LEAGUES.map((_, i) => <Shield key={i} i={i} />)}</div>
+        <section className="clip-hud hud-grid relative mb-6 overflow-hidden border border-[#D4AF37]/40 bg-gradient-to-br from-[#1c1505] to-[#080808] p-6">
+          <p className="text-xs font-bold uppercase tracking-[.3em] text-[#D4AF37]">Тижневі ліги</p>
+          <h1 className="font-display text-4xl font-black">Ліги</h1>
+          <p className="mt-1 max-w-2xl text-white/65">Заробляй XP за тиждень і піднімайся з Бронзової до Діамантової ліги. Топ-{PROMOTE} переходять вище.</p>
+          <ol className="mt-5 grid grid-cols-5 gap-1">{LEAGUES.map((x, i) => <li key={i} className="flex flex-col items-center text-center"><Shield i={i} size={52} /><span className="mt-1 w-full truncate text-[9px] font-bold text-white/60 sm:text-[11px]">{x.name}</span></li>)}</ol>
+        </section>
         <Empty title="Увійди, щоб змагатися" text="Рейтинг доступний для зареєстрованих учнів. Це безкоштовно і займає хвилину." action={<a href="/progress"><Btn>Увійти або зареєструватися</Btn></a>} />
       </div>
     );
@@ -63,22 +78,41 @@ export function League() {
 
   return (
     <div>
-      <section className={cx('relative mb-6 overflow-hidden rounded-[2rem] bg-gradient-to-br p-6 text-white shadow-xl sm:p-8', data ? L.bg : 'from-[#231a06] to-[#080808]')}>
-        <div className="flex flex-wrap items-center gap-5">
-          {data && <Shield i={data.league} size={84} />}
+      <section className="clip-hud hud-grid relative mb-6 overflow-hidden border border-[#D4AF37]/40 bg-gradient-to-br from-[#1c1505] to-[#080808] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 rounded-full blur-3xl" style={{ background: `${L.color}33` }} />
+        <div className="relative flex flex-wrap items-center gap-5">
+          {data && <span className="fx-spin-in"><Shield i={data.league} size={96} glow /></span>}
           <div className="min-w-[11rem] flex-1">
-            <p className="font-semibold text-white/80">Ліга тижня</p>
-            <h1 className="text-3xl font-extrabold sm:text-4xl">{data ? `${L.name} ліга` : 'Завантаження…'}</h1>
-            <p className="mt-1 text-white/85">До кінця тижня: <b>{left}</b></p>
+            <p className="text-xs font-bold uppercase tracking-[.3em] text-[#D4AF37]">Ліга тижня</p>
+            <h1 className="font-display text-4xl font-black">{data ? `${L.name} ліга` : 'Завантаження…'}</h1>
+            <p className="mt-1 text-white/70">Сезон завершиться через <b className="text-[#F5D77A]">{left}</b></p>
           </div>
-          <div className="flex w-full items-center justify-between gap-4 rounded-2xl bg-white/15 px-5 py-3 backdrop-blur sm:block sm:w-auto sm:text-center">
-            <p className="text-xs uppercase text-white/75">Твоє місце<span className="block text-sm normal-case text-white/85">{weekXp(d)} XP за тиждень</span></p>
-            <p className="text-4xl font-black">{myRank ? `#${myRank}` : '—'}</p>
+          <div className="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 px-5 py-3 sm:block sm:w-auto sm:text-center">
+            <p className="text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">Твоє місце<span className="block text-sm font-normal normal-case tracking-normal text-white/70">{weekXp(d)} XP за тиждень</span></p>
+            <p className="font-display text-4xl font-black">{myRank ? `#${myRank}` : '—'}</p>
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2">{LEAGUES.map((x, i) => (
-          <span key={i} className={cx('rounded-full px-3 py-1 text-xs font-bold', data?.league === i ? 'bg-white text-slate-900' : 'bg-white/15 text-white/85')}>{x.name}</span>
-        ))}</div>
+        {/* Драбина ліг з анімованим прогресом */}
+        <div className="relative mt-6">
+          <div className="absolute left-[10%] right-[10%] top-6 h-1 rounded-full bg-white/10" />
+          {data && <div className="fx-bar absolute left-[10%] top-6 h-1 rounded-full bg-gradient-to-r from-[#8C6D1A] to-[#F5D77A]" style={{ width: `${(data.league / (LEAGUES.length - 1)) * 80}%` }} />}
+          <ol className="relative grid grid-cols-5">{LEAGUES.map((x, i) => {
+            const on = data?.league === i, past = data ? i < data.league : false;
+            return (
+              <li key={i} className={cx('flex flex-col items-center text-center', !on && !past && 'opacity-45')}>
+                <Shield i={i} size={on ? 52 : 44} />
+                <span className={cx('mt-1 w-full truncate text-[9px] font-bold sm:text-[11px]', on ? 'text-[#F5D77A]' : 'text-white/60')}>{x.name}</span>
+              </li>
+            );
+          })}</ol>
+        </div>
+        {data && myRank > 0 && (
+          <p className="relative mt-4 text-center text-sm text-white/70">
+            {zone(myRank, weekXp(d)) === 'up' ? <>Ти в зоні підвищення — тримай темп до кінця тижня ⬆</> :
+             zone(myRank, weekXp(d)) === 'down' ? <>Ти в зоні пониження — виконай кілька вправ, щоб піднятися ⬇</> :
+             data.league < LEAGUES.length - 1 ? <>Топ-{PROMOTE} переходять у {LEAGUES[data.league + 1].name} лігу</> : <>Ти у найвищій лізі — захищай місце</>}
+          </p>
+        )}
       </section>
 
       <Tabs value={tab} onChange={setTab} items={[['week', 'Моя ліга'], ['all', 'За весь час']]} />
@@ -95,10 +129,10 @@ export function League() {
                   return (
                     <li key={r.user_id}>
                       {z === 'down' && rank === n - DEMOTE + 1 && <Divider tone="down" text="Зона пониження" />}
-                      <div className={cx('flex items-center gap-3 px-5 py-3', me && 'bg-violet-50 dark:bg-violet-500/15')}>
-                        <span className={cx('w-8 shrink-0 text-center text-lg font-black', rank === 1 ? 'text-amber-500' : rank === 2 ? 'text-slate-400' : rank === 3 ? 'text-orange-700' : 'text-slate-500')}>{rank}</span>
+                      <div className={cx('flex items-center gap-3 px-5 py-3', me && 'bg-[#D4AF37]/12 shadow-[inset_3px_0_0_#D4AF37]')}>
+                        <span className={cx('w-8 shrink-0 text-center text-lg font-black', rank === 1 ? 'text-[#F5D77A]' : rank === 2 ? 'text-slate-300' : rank === 3 ? 'text-[#c2783f]' : 'text-white/40')}>{rank}</span>
                         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#F5D77A] to-[#B8962B] font-bold text-black">{r.name.slice(0, 1).toUpperCase()}</span>
-                        <span className="min-w-0 flex-1 truncate font-semibold">{r.name}{me && <span className="text-violet-700 dark:text-cyan-300"> (ти)</span>}</span>
+                        <span className="min-w-0 flex-1 truncate font-semibold">{r.name}{me && <span className="text-[#F5D77A]"> (ти)</span>}</span>
                         <span className="shrink-0 font-bold tabular-nums">{r.xp} XP</span>
                       </div>
                       {z === 'up' && rank === Math.min(PROMOTE, n) && <Divider tone="up" text={`Зона підвищення → ${LEAGUES[data.league + 1].name}`} />}
@@ -110,9 +144,9 @@ export function League() {
           ) : (
             !all ? <p className="p-6 text-slate-500">Завантаження…</p> : (
               <ol>{all.map((p, i) => (
-                <li key={p.user_id} className={cx('flex items-center gap-3 border-b border-slate-100 px-5 py-3 last:border-0 dark:border-white/10', p.user_id === myId && 'bg-violet-50 dark:bg-violet-500/15')}>
+                <li key={p.user_id} className={cx('flex items-center gap-3 border-b border-slate-100 px-5 py-3 last:border-0 dark:border-white/10', p.user_id === myId && 'bg-[#D4AF37]/12 shadow-[inset_3px_0_0_#D4AF37]')}>
                   <span className="w-8 shrink-0 text-center text-lg font-black text-slate-500">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate font-semibold">{p.name}{p.user_id === myId && <span className="text-violet-700 dark:text-cyan-300"> (ти)</span>}</span>
+                  <span className="min-w-0 flex-1 truncate font-semibold">{p.name}{p.user_id === myId && <span className="text-[#F5D77A]"> (ти)</span>}</span>
                   <span className="shrink-0 text-sm text-slate-500">🔥 {p.streak}</span>
                   <span className="w-24 shrink-0 text-right font-bold tabular-nums">{p.total_xp} XP</span>
                 </li>

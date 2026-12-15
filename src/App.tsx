@@ -15,6 +15,12 @@ import { Profile } from './pages/Profile';
 import { League } from './pages/League';
 import { Ranked } from './pages/Ranked';
 import { World } from './pages/World';
+import { Trophies } from './pages/Trophies';
+import { Stats } from './pages/Stats';
+import { GameFx } from './components/GameFx';
+import { Avatar } from './components/Player';
+import { levelInfo } from './lib/game';
+import { totalXp } from './lib/progress';
 
 const ICONS: Record<string, string> = {
   home: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -27,7 +33,9 @@ const ICONS: Record<string, string> = {
   reading: 'M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14',
   writing: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   tests: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8',
-  progress: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  progress: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  trophies: 'M12 15a5 5 0 0 0 5-5V3H7v7a5 5 0 0 0 5 5zM9 21h6M12 15v6M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3',
+  stats: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   ranked: 'M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z',
   world: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
   league: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3',
@@ -42,11 +50,14 @@ export function Icon({ name, className = '' }: { name: string; className?: strin
   );
 }
 
-export const NAV: [string, string][] = [
-  ['home', 'Головна'], ['course', 'Курс'], ['grammar', 'Граматика'], ['dict', 'Словник'], ['practice', 'Практика'],
-  ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', 'Тести'], ['ranked', 'Ranked'], ['world', 'World Ranking'], ['league', 'Ліга'], ['progress', 'Мій прогрес'],
+/** Навігація, згрупована як у ігровому лаунчері. */
+export const NAV_GROUPS: { title: string; items: [string, string][] }[] = [
+  { title: 'Грати', items: [['home', 'Лобі'], ['ranked', 'Ranked Арена'], ['world', 'World Ranking'], ['league', 'Ліги']] },
+  { title: 'Навчання', items: [['course', 'Кампанія'], ['grammar', 'Дерево граматики'], ['dict', 'Колекція слів'], ['practice', 'Тренування'], ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', 'Випробування']] },
+  { title: 'Гравець', items: [['progress', 'Профіль'], ['trophies', 'Трофеї'], ['stats', 'Статистика']] },
 ];
-const MOBILE = ['home', 'course', 'grammar', 'practice'];
+export const NAV: [string, string][] = NAV_GROUPS.flatMap(g => g.items);
+const MOBILE: [string, string][] = [['home', 'Лобі'], ['course', 'Кампанія'], ['ranked', 'Арена'], ['progress', 'Профіль']];
 const SECTION: Record<string, string> = { lesson: 'course', topic: 'grammar', text: 'reading', write: 'writing', test: 'tests' };
 
 function useRoute() {
@@ -62,29 +73,10 @@ function useRoute() {
   return r;
 }
 
-function useTheme(pref: 'system' | 'light' | 'dark') {
-  const [sys, setSys] = useState(() => {
-    const v = document.documentElement.dataset.theme;
-    if (v === 'dark' || v === 'light') return v === 'dark';
-    try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch { return true; }
-  });
-  useEffect(() => {
-    try {
-      const m = matchMedia('(prefers-color-scheme: dark)');
-      const f = () => setSys(m.matches);
-      m.addEventListener('change', f);
-      return () => m.removeEventListener('change', f);
-    } catch { return undefined; }
-  }, []);
-  // Black & Gold: темна тема — основна; світла лише якщо обрана явно
-  void sys;
-  return pref !== 'light';
-}
-
 export function App() {
   const route = useRoute();
   const d = useData();
-  const dark = useTheme(d.settings.theme);
+  const lvl = levelInfo(totalXp(d)).level;
   const [more, setMore] = useState(false);
   const dash = route.indexOf('-');
   const head = dash > 0 ? route.slice(0, dash) : route;
@@ -114,70 +106,103 @@ export function App() {
     case 'league': page = <League />; break;
     case 'ranked': page = <Ranked />; break;
     case 'world': page = <World />; break;
+    case 'trophies': page = <Trophies />; break;
+    case 'stats': page = <Stats />; break;
     default: page = <Home />;
   }
 
   return (
-    <div className={cx(dark && 'dark')}>
-      <div className="min-h-dvh bg-[#F7F4EC] text-slate-900 dark:bg-[#080808] dark:text-slate-100">
-        {/* Бічна панель (комп'ютер) */}
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white/80 px-4 py-6 backdrop-blur lg:flex dark:border-white/10 dark:bg-[#0c0c0c]/85">
-          <a href="/home" className="mb-8 flex items-center gap-2.5 px-2">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-[#F5D77A] to-[#B8962B] text-lg font-black text-black">E</span>
-            <span className="text-lg font-black tracking-tight">ENGLISH<br /><span className="text-violet-700 dark:text-cyan-300">MASTER</span></span>
+    <div className="dark">
+      <div className="min-h-dvh bg-[#080808] text-slate-100">
+        <GameFx />
+        {/* Бічна панель (комп'ютер) — як у ігровому лаунчері */}
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[#D4AF37]/15 bg-[#0b0b0b] lg:flex">
+          <a href="/home" className="flex items-center gap-2.5 px-5 pb-4 pt-6">
+            <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#D4AF37]/60 bg-[#080808] font-display text-xl font-black text-[#F5D77A]">E</span>
+            <span className="font-display text-lg font-black leading-tight tracking-wide">ENGLISH<br /><span className="text-[#D4AF37]">MASTER</span></span>
           </a>
-          <nav className="flex flex-col gap-1 overflow-y-auto" aria-label="Розділи">
-            {NAV.map(([k, label]) => (
-              <a key={k} href={`/${k}`} aria-current={section === k ? 'page' : undefined}
-                className={cx('flex min-h-11 items-center gap-3 rounded-2xl px-3 font-semibold transition',
-                  section === k ? 'bg-gradient-to-b from-[#F5D77A] to-[#D4AF37] text-black shadow-md shadow-[#D4AF37]/30' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5')}>
-                <Icon name={k === 'progress' ? 'progress' : k} /> {label}
-              </a>
+          <a href="/progress" className="mx-4 mb-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#141414] p-3 transition hover:border-[#D4AF37]/50">
+            <Avatar name={d.settings.name || 'Гравець'} level={lvl} size={44} badge={false} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-bold">{d.settings.name || 'Гравець'}</span>
+              <span className="block text-[11px] font-bold text-[#D4AF37]">РІВЕНЬ {lvl}</span>
+              <MiniXp xp={totalXp(d)} />
+            </span>
+          </a>
+          <nav className="flex-1 overflow-y-auto px-3 pb-6" aria-label="Розділи">
+            {NAV_GROUPS.map(g => (
+              <div key={g.title} className="mb-3">
+                <p className="px-3 pb-1 pt-2 text-[10px] font-black uppercase tracking-[.3em] text-white/35">{g.title}</p>
+                {g.items.map(([k, label]) => (
+                  <a key={k} href={`/${k}`} aria-current={section === k ? 'page' : undefined}
+                    className={cx('relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition',
+                      section === k ? 'bg-gradient-to-r from-[#D4AF37]/25 to-transparent text-[#F5D77A]' : 'text-slate-400 hover:bg-white/5 hover:text-white')}>
+                    {section === k && <span className="absolute inset-y-1.5 left-0 w-1 rounded-r bg-[#D4AF37]" />}
+                    <Icon name={k} /> {label}
+                  </a>
+                ))}
+              </div>
             ))}
           </nav>
         </aside>
 
         {/* Верхня панель (телефон) */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur lg:hidden dark:border-white/10 dark:bg-[#0c0c0c]/90" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-          <a href="/home" className="flex items-center gap-2 font-black tracking-tight">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-[#F5D77A] to-[#B8962B] text-black">E</span>
-            ENGLISH <span className="text-violet-700 dark:text-cyan-300">MASTER</span>
-          </a>
-          <a href="/progress" className="grid h-11 w-11 place-items-center rounded-full text-slate-600 dark:text-slate-300" aria-label="Мій прогрес"><Icon name="progress" /></a>
+        <header className="sticky top-0 z-20 border-b border-[#D4AF37]/15 bg-[#0b0b0b]/90 backdrop-blur lg:hidden" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+          <div className="flex h-14 items-center justify-between px-4">
+            <a href="/home" className="flex items-center gap-2 font-display font-black tracking-wide">
+              <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#D4AF37]/60 font-display text-[#F5D77A]">E</span>
+              ENGLISH <span className="text-[#D4AF37]">MASTER</span>
+            </a>
+            <a href="/progress" className="flex items-center gap-2" aria-label={`Профіль, рівень ${lvl}`}>
+              <span className="text-right leading-tight"><span className="block font-display text-xs font-black text-[#F5D77A]">LV {lvl}</span><MiniXp xp={totalXp(d)} w="w-14" /></span>
+              <Avatar name={d.settings.name || 'Гравець'} level={lvl} size={36} badge={false} />
+            </a>
+          </div>
         </header>
 
-        <main className="pb-32 pt-6 lg:pb-16 lg:pl-64 lg:pt-10">
+        <main className="pb-32 pt-5 lg:pb-16 lg:pl-64 lg:pt-8">
           <div key={route} className="fade mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">{page}</div>
         </main>
 
         {/* Нижня навігація (телефон) */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/90 backdrop-blur lg:hidden dark:border-white/10 dark:bg-[#0c0c0c]/95" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Основна навігація">
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D4AF37]/20 bg-[#0b0b0b]/95 backdrop-blur lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Основна навігація">
           <div className="grid grid-cols-5">
-            {MOBILE.map(k => (
-              <a key={k} href={`/${k}`} className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', section === k ? 'text-violet-700 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400')}>
-                <Icon name={k} className="h-6 w-6" />{NAV.find(n => n[0] === k)![1]}
+            {MOBILE.map(([k, label]) => (
+              <a key={k} href={`/${k}`} className={cx('relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold', section === k ? 'text-[#F5D77A]' : 'text-slate-500')}>
+                {section === k && <span className="absolute inset-x-5 top-0 h-0.5 rounded-b bg-[#D4AF37] shadow-[0_0_12px_rgba(212,175,55,.9)]" />}
+                <Icon name={k} className="h-6 w-6" />{label}
               </a>
             ))}
             <button onClick={() => setMore(m => !m)} aria-expanded={more}
-              className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', more || !MOBILE.includes(section) ? 'text-violet-700 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400')}>
+              className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold', more || !MOBILE.some(([k]) => k === section) ? 'text-[#F5D77A]' : 'text-slate-500')}>
               <Icon name="more" className="h-6 w-6" />Ще
             </button>
           </div>
         </nav>
         {more && (
-          <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setMore(false)}>
-            <div className="absolute inset-x-3 rounded-3xl bg-white p-3 shadow-2xl dark:bg-[#171717]" style={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }} onClick={e => e.stopPropagation()}>
-              <div className="grid grid-cols-3 gap-2">
-                {NAV.filter(([k]) => !MOBILE.includes(k)).map(([k, label]) => (
-                  <a key={k} href={`/${k}`} className={cx('flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl text-xs font-semibold', section === k ? 'bg-violet-500 text-black' : 'bg-slate-100 dark:bg-white/5')}>
-                    <Icon name={k} className="h-6 w-6" />{label}
-                  </a>
-                ))}
-              </div>
+          <div className="fixed inset-0 z-20 bg-black/70 backdrop-blur-sm lg:hidden" onClick={() => setMore(false)}>
+            <div className="fx-toast absolute inset-x-3 max-h-[70dvh] overflow-y-auto rounded-3xl border border-[#D4AF37]/30 bg-[#111] p-3 shadow-2xl" style={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }} onClick={e => e.stopPropagation()}>
+              {NAV_GROUPS.map(g => (
+                <div key={g.title} className="mb-2">
+                  <p className="px-1 pb-1.5 pt-1 text-[10px] font-black uppercase tracking-[.3em] text-white/40">{g.title}</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {g.items.map(([k, label]) => (
+                      <a key={k} href={`/${k}`} className={cx('flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 text-center text-[11px] font-bold leading-tight', section === k ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5D77A]' : 'border-white/5 bg-white/[.04] text-slate-300')}>
+                        <Icon name={k} className="h-6 w-6" />{label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
       </div>
     </div>
   );
+}
+
+function MiniXp({ xp, w = 'w-full' }: { xp: number; w?: string }) {
+  const l = levelInfo(xp);
+  return <span className={cx('mt-1 block h-1 overflow-hidden rounded-full bg-white/10', w)}><span className="block h-full rounded-full bg-gradient-to-r from-[#B8962B] to-[#F5D77A]" style={{ width: `${Math.max(3, l.pct)}%` }} /></span>;
 }

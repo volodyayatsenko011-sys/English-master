@@ -8,28 +8,37 @@ import { useData, finishTest, setPlacement } from '../lib/store';
 import { Card, Btn, Pill, PageHead, Back, Empty } from '../components/ui';
 import { Runner, type Item, type Result } from '../components/Exercises';
 import { vocabQuiz } from './Practice';
-import { sample, shuffle, fmtDate, pct } from '../lib/util';
+import { sample, shuffle, fmtDate, pct, cx } from '../lib/util';
 
 export function Tests() {
   const d = useData();
   return (
     <div>
-      <PageHead title="Тести та іспити" sub="Автоматична перевірка, оцінка і пояснення кожної помилки після завершення. Під час тесту підказок немає — як на справжньому іспиті." />
+      <section className="clip-hud hud-grid relative mb-5 overflow-hidden border border-[#D4AF37]/40 bg-gradient-to-br from-[#1c1505] to-[#080808] p-6">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#D4AF37]/20 blur-3xl" />
+        <p className="text-xs font-bold uppercase tracking-[.3em] text-[#D4AF37]">Арена знань</p>
+        <h1 className="font-display text-4xl font-black">Випробування</h1>
+        <p className="mt-1 max-w-2xl text-white/65">Без підказок, як на справжньому іспиті. Після завершення — оцінка і пояснення кожної помилки. Прохідний бал — 70%, за кожне випробування +15 XP.</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+          <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1.5">Пройдено: <span className="text-[#F5D77A]">{d.tests.length}</span></span>
+          <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1.5">Складено на 70%+: <span className="text-[#F5D77A]">{d.tests.filter(t => pct(t.score, t.total) >= 70).length}</span></span>
+        </div>
+      </section>
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="!border-[#D4AF37]/50 !bg-gradient-to-br from-[#1f1808] to-[#080808] !text-white lg:col-span-1">
-          <p className="text-sm font-semibold opacity-80">Тест визначення рівня</p>
+          <p className="text-[10px] font-black uppercase tracking-[.25em] text-[#D4AF37]">Розвідка · визначення рівня</p>
           <p className="mt-1 text-2xl font-extrabold">30 питань · A1–C2</p>
           <p className="mt-1 text-white/85">{d.placement ? `Твій результат: ${d.placement.level} (${fmtDate(d.placement.at)})` : 'Близько 10 хвилин. Покаже, з якого рівня почати.'}</p>
           <a href="/test-placement"><Btn className="mt-4">{d.placement ? 'Пройти ще раз' : 'Почати тест'}</Btn></a>
         </Card>
         <Card className="lg:col-span-2">
-          <h2 className="mb-3 text-xl font-bold">Фінальні іспити рівнів</h2>
+          <h2 className="mb-3 font-display text-xl font-black">👑 Бос-випробування етапів</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {(['A0', 'A1'] as Level[]).map(l => {
               const best = d.tests.filter(t => t.id === `final-${l}`).reduce((a, t) => Math.max(a, pct(t.score, t.total)), -1);
               return (
-                <a key={l} href={`/test-final-${l}`} className="rounded-2xl bg-slate-50 p-4 hover:bg-violet-50 dark:bg-white/5 dark:hover:bg-white/10">
-                  <p className="text-lg font-bold">Іспит {l}</p>
+                <a key={l} href={`/test-final-${l}`} className={cx('rounded-2xl border p-4 transition hover:-translate-y-0.5', best >= 70 ? 'border-[#D4AF37]/60 bg-[#D4AF37]/10' : 'border-white/10 bg-white/5 hover:border-[#D4AF37]/50')}>
+                  <p className="font-display text-lg font-black">Іспит етапу {l}{best >= 70 && <span className="text-[#F5D77A]"> ✓</span>}</p>
                   <p className="text-sm text-slate-500">25 завдань · прохідний бал 70%</p>
                   {best >= 0 && <div className="mt-1"><Pill tone={best >= 70 ? 'green' : 'amber'}>Найкраще: {best}%</Pill></div>}
                 </a>
@@ -40,7 +49,7 @@ export function Tests() {
         </Card>
       </div>
 
-      <h2 className="mb-3 mt-8 text-xl font-bold">Контрольні роботи модулів</h2>
+      <h2 className="mb-3 mt-8 font-display text-xl font-black">⚔ Випробування розділів</h2>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {MODULES.map(m => {
           const best = d.tests.filter(t => t.id === `module-${m.id}`).reduce((a, t) => Math.max(a, pct(t.score, t.total)), -1);
@@ -54,7 +63,7 @@ export function Tests() {
         })}
       </div>
 
-      <h2 className="mb-3 mt-8 text-xl font-bold">Історія результатів</h2>
+      <h2 className="mb-3 mt-8 font-display text-xl font-black">Журнал випробувань</h2>
       {d.tests.length === 0 ? <Empty title="Ще немає результатів" text="Тут з'являться всі пройдені тести з оцінками." /> : (
         <Card className="!p-0">
           <ul className="divide-y divide-slate-100 dark:divide-white/10">{d.tests.slice(0, 20).map((t, i) => (

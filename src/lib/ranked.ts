@@ -3,7 +3,7 @@
 // і показує результат. Правильні відповіді клієнт отримує тільки після здачі матчу.
 
 import { api } from './cloud';
-import { store, today } from './store';
+import { store, addXp } from './store';
 
 export const RANK_KINDS: [string, string][] = [
   ['mixed', 'Змішаний'], ['grammar', 'Grammar Challenge'], ['vocabulary', 'Vocabulary Challenge'],
@@ -91,7 +91,8 @@ const rpc = <T,>(fn: string, args: Record<string, unknown> = {}) =>
   api(`/rest/v1/rpc/${fn}`, { method: 'POST', auth: true, body: JSON.stringify(args) }) as Promise<T>;
 
 export const ranked = {
-  me: () => rpc<Me>('rk_me'),
+  // повтор, якщо два перші запити одночасно створювали профіль гравця (duplicate key)
+  me: () => rpc<Me>('rk_me').catch(e => /duplicate key/i.test(String(e?.message ?? e)) ? rpc<Me>('rk_me') : Promise.reject(e)),
   startBot: (kind: string) => rpc<{ match_id: string }>('rk_start_bot_match', { p_kind: kind }),
   state: (id: string) => rpc<MatchState>('rk_match_state', { p_match: id }),
   submit: (id: string, answers: string[]) => rpc<MatchState>('rk_submit', { p_match: id, p_answers: answers }),
@@ -107,10 +108,7 @@ export const ranked = {
 export function awardMatchXp(correct: number, n: number, result: string | null, label: string) {
   const xp = correct * 2 + (result === 'win' ? 10 : 0);
   store.update(d => {
-    const k = today();
-    const day = d.days[k] ?? { xp: 0, ex: 0 };
-    day.xp += xp; day.ex += n;
-    d.days[k] = day;
+    addXp(d, xp, n, { ok: correct, ...(result ? { matches: 1, wins: result === 'win' ? 1 : 0 } : {}) });
     d.history.unshift({ at: new Date().toISOString(), text: `${label}: ${correct}/${n}${result === 'win' ? ' · перемога' : result === 'draw' ? ' · нічия' : result === 'loss' ? ' · поразка' : ''}` });
     if (d.history.length > 300) d.history.length = 300;
   });

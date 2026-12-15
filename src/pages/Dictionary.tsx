@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useData, toggleWord, reviewWord, isLearned, today } from '../lib/store';
 import { WORDS, CATEGORIES, wordById } from '../data/vocab';
 import type { Word } from '../types';
-import { Card, Btn, Pill, PageHead, Say, Tabs, Empty } from '../components/ui';
+import { Card, Btn, Pill, Say, Tabs, Empty } from '../components/ui';
 import { cx } from '../lib/util';
 
 export function Dictionary() {
@@ -11,8 +11,8 @@ export function Dictionary() {
   const [tab, setTab] = useState<'all' | 'mine' | 'review'>(due ? 'review' : 'all');
   return (
     <div>
-      <PageHead title="Словник" sub={`${WORDS.length} слів рівнів A0–A1 у ${CATEGORIES.length} тематичних категоріях: переклад, транскрипція, вимова, приклад, синоніми й антоніми.`} />
-      <Tabs value={tab} onChange={setTab} items={[['all', 'Усі слова'], ['mine', `Мій словник (${Object.keys(d.words).length})`], ['review', `Повторення${due ? ` · ${due}` : ''}`]]} />
+      <CollectionHero />
+      <Tabs value={tab} onChange={setTab} items={[['all', 'Усі картки'], ['mine', `Моя колекція (${Object.keys(d.words).length})`], ['review', `Повторення${due ? ` · ${due}` : ''}`]]} />
       {tab === 'all' && <AllWords />}
       {tab === 'mine' && <MyWords goReview={() => setTab('review')} />}
       {tab === 'review' && <Review />}
@@ -20,19 +20,43 @@ export function Dictionary() {
   );
 }
 
+/** Рідкісність картки слова — за рівнем (A0 звичайна, A1 рідкісна). */
+const RAR: Record<string, { name: string; color: string }> = { A0: { name: 'Звичайна', color: '#B9B9B9' }, A1: { name: 'Рідкісна', color: '#6EC1FF' } };
+
+function CollectionHero() {
+  const d = useData();
+  const saved = Object.keys(d.words).length;
+  const learned = Object.values(d.words).filter(w => isLearned(w.box)).length;
+  return (
+    <section className="clip-hud hud-grid relative mb-5 overflow-hidden border border-[#D4AF37]/40 bg-gradient-to-br from-[#1c1505] to-[#080808] p-6">
+      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#D4AF37]/20 blur-3xl" />
+      <p className="text-xs font-bold uppercase tracking-[.3em] text-[#D4AF37]">Словник</p>
+      <h1 className="font-display text-4xl font-black">Колекція слів</h1>
+      <p className="mt-1 max-w-2xl text-white/65">Збирай картки слів (кнопка «+»), повторюй їх з інтервалами — після трьох успішних повторень картка стає «вивченою». У кожної картки — транскрипція, вимова, приклад, синоніми й антоніми.</p>
+      <div className="mt-4 grid max-w-xl grid-cols-3 gap-2">
+        {([['Зібрано', saved, WORDS.length], ['Вивчено', learned, WORDS.length], ['Колекцій', CATEGORIES.filter(c => WORDS.filter(w => w.cat === c.id).every(w => d.words[w.id])).length, CATEGORIES.length]] as const).map(([k, v, n]) => (
+          <div key={k} className="rounded-xl border border-white/10 bg-black/40 p-3"><p className="text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">{k}</p><p className="font-display text-2xl font-black tabular-nums">{v}<span className="text-sm text-white/40">/{n}</span></p></div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function WordCard({ w }: { w: Word }) {
   const d = useData();
   const saved = d.words[w.id];
+  const r = RAR[w.level] ?? RAR.A0;
   return (
-    <Card className="!p-4">
+    <Card className="relative !p-4" >
+      <span className="absolute right-4 top-3 text-[10px] font-black uppercase tracking-widest" style={{ color: r.color }}>{r.name}</span>
       <div className="flex items-start gap-2">
         <Say text={w.en} />
         <div className="min-w-0 flex-1">
           <p className="text-lg font-bold">{w.en} <span className="text-sm font-normal text-slate-500">[{w.ipa}]</span></p>
           <p className="text-slate-700 dark:text-slate-200">{w.uk}</p>
         </div>
-        <button onClick={() => toggleWord(w.id)} aria-label={saved ? 'Прибрати з мого словника' : 'Додати в мій словник'}
-          className={cx('grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg font-bold transition', saved ? 'bg-emerald-500 text-white' : 'bg-violet-100 text-violet-800 hover:bg-violet-200 dark:bg-white/10 dark:text-white')}>{saved ? '✓' : '+'}</button>
+        <button onClick={() => toggleWord(w.id)} aria-label={saved ? 'Прибрати з колекції' : 'Додати в колекцію'}
+          className={cx('mt-5 grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-bold transition', saved ? 'bg-gradient-to-b from-[#F5D77A] to-[#D4AF37] text-black' : 'border border-[#D4AF37]/40 text-[#F5D77A] hover:bg-[#D4AF37]/10')}>{saved ? '✓' : '+'}</button>
       </div>
       <div className="mt-2 rounded-xl bg-slate-50 p-2.5 text-sm dark:bg-white/5">
         <div className="flex items-center gap-1"><p className="font-semibold">{w.ex[0]}</p><Say text={w.ex[0]} className="!min-h-8 !min-w-8" /></div>
@@ -44,12 +68,13 @@ function WordCard({ w }: { w: Word }) {
           {w.ant.length > 0 && <p><span className="text-slate-500">Антоніми:</span> <b>{w.ant.join(', ')}</b></p>}
         </div>
       )}
-      {saved && <p className="mt-2 text-xs text-slate-500">{isLearned(saved.box) ? 'Вивчено ✓' : `Етап запам'ятовування ${saved.box}/3`}</p>}
+      {saved && <div className="mt-2 flex items-center gap-2 text-xs"><span className="flex gap-0.5">{[1, 2, 3].map(i => <span key={i} className={i <= saved.box ? 'text-[#F5D77A]' : 'text-white/15'}>◆</span>)}</span><span className="text-white/50">{isLearned(saved.box) ? 'Вивчено' : `Запам'ятовування ${saved.box}/3`}</span></div>}
     </Card>
   );
 }
 
 function AllWords() {
+  const d = useData();
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
   const list = WORDS.filter(w => (cat === 'all' || w.cat === cat) &&
@@ -60,9 +85,19 @@ function AllWords() {
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Пошук англійською або українською…" aria-label="Пошук слова"
           className="min-h-11 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-4 text-base outline-none focus:border-violet-500 dark:border-white/10 dark:bg-white/5" />
       </div>
-      <div className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">
-        <Chip on={cat === 'all'} onClick={() => setCat('all')}>Усі</Chip>
-        {CATEGORIES.map(c => <Chip key={c.id} on={cat === c.id} onClick={() => setCat(c.id)}>{c.icon} {c.title} <span className="opacity-60">{c.level}</span></Chip>)}
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" role="group" aria-label="Колекції">
+        <Chip on={cat === 'all'} onClick={() => setCat('all')}><span className="text-2xl">✦</span><span className="block font-bold">Усі картки</span><span className="text-[11px] text-white/50">{Object.keys(d.words).length}/{WORDS.length}</span></Chip>
+        {CATEGORIES.map(c => {
+          const ws = WORDS.filter(w => w.cat === c.id);
+          const got = ws.filter(w => d.words[w.id]).length;
+          return (
+            <Chip key={c.id} on={cat === c.id} onClick={() => setCat(c.id)}>
+              <span className="text-2xl">{c.icon}</span><span className="block truncate font-bold">{c.title}</span>
+              <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full bg-[#D4AF37]" style={{ width: `${(got / ws.length) * 100}%` }} /></span>
+              <span className="text-[11px] text-white/50">{c.level} · {got}/{ws.length}{got === ws.length ? ' ✓' : ''}</span>
+            </Chip>
+          );
+        })}
       </div>
       {list.length === 0 ? <Empty title="Нічого не знайдено" text="Спробуй інше слово." /> :
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{list.map(w => <WordCard key={w.id} w={w} />)}</div>}
@@ -71,7 +106,7 @@ function AllWords() {
 }
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
-  return <button onClick={onClick} className={cx('min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold', on ? 'bg-cyan-500 text-white' : 'bg-white ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10')}>{children}</button>;
+  return <button onClick={onClick} aria-pressed={on} className={cx('min-h-20 rounded-2xl border p-2.5 text-left text-sm transition', on ? 'border-[#F5D77A] bg-[#D4AF37]/15' : 'border-white/10 bg-[#141414] hover:border-[#D4AF37]/50')}>{children}</button>;
 }
 
 function MyWords({ goReview }: { goReview: () => void }) {

@@ -3,7 +3,7 @@ import { TIERS, TITLES } from '../lib/ranked';
 import { cx } from '../lib/util';
 
 /** Палітра Black & Gold для розділів Ranked і World Ranking. */
-export const BG = { black: '#080808', gold: '#D4AF37', light: '#F5D77A', graphite: '#171717', white: '#FFFFFF' };
+export const BG = { black: '#080808', gold: '#D4AF37', light: '#F5D77A', graphite: '#141414', white: '#FFFFFF' };
 
 /** Емблема рангу: щит з кількістю граней, що зростає з рангом. */
 export function TierEmblem({ tier, size = 64, title }: { tier: number; size?: number; title?: number | null }) {
@@ -59,7 +59,7 @@ export function GoldPage({ children }: { children: ReactNode }) {
 
 export function GoldCard({ children, className = '', glow }: { children: ReactNode; className?: string; glow?: boolean }) {
   return (
-    <div className={cx('rounded-3xl border border-[#D4AF37]/25 bg-[#171717] p-5', glow && 'shadow-[0_0_40px_-12px_rgba(212,175,55,.55)]', className)}>
+    <div className={cx('rounded-3xl border border-[#D4AF37]/25 bg-[#141414] p-5', glow && 'shadow-[0_0_40px_-12px_rgba(212,175,55,.55)]', className)}>
       {children}
     </div>
   );

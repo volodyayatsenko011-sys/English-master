@@ -52,6 +52,8 @@ export interface Row { user_id: string; name: string; xp: number }
 export interface PlayerRow { user_id: string; name: string; total_xp: number; streak: number }
 
 let myLeague: number | null = null;
+/** Ліга користувача цього тижня (якщо вже завантажена). */
+export const currentLeague = () => (myWeek === weekStart() ? myLeague : null);
 let myWeek = '';
 let publishing = false;
 let lastSent = '';

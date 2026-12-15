@@ -80,7 +80,7 @@ export function World() {
           <button key={k} onClick={() => { setTab(k); setPage(0); }} className={cx('min-h-11 rounded-full px-4 text-sm font-black', tab === k ? 'bg-[#D4AF37] text-black' : 'border border-[#D4AF37]/30 text-white/80')}>{l}</button>
         ))}
         <form className="flex w-full gap-2 sm:ml-auto sm:w-auto" onSubmit={e => { e.preventDefault(); setSearch(q.trim()); }}>
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Пошук гравця…" aria-label="Пошук гравця" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#D4AF37]/30 bg-[#171717] px-3 text-base text-white" />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Пошук гравця…" aria-label="Пошук гравця" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#D4AF37]/30 bg-[#141414] px-3 text-base text-white" />
           <GoldBtn type="submit" kind="dark">Знайти</GoldBtn>
           {search && <GoldBtn kind="ghost" onClick={() => { setQ(''); setSearch(''); }}>✕</GoldBtn>}
         </form>

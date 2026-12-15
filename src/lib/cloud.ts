@@ -137,8 +137,15 @@ export function merge(a: UserData, b: UserData): UserData {
   out.days = { ...b.days };
   for (const [k, v] of Object.entries(a.days)) {
     const o = out.days[k];
-    out.days[k] = o ? { xp: Math.max(o.xp, v.xp), ex: Math.max(o.ex, v.ex) } : v;
+    if (!o) { out.days[k] = v; continue; }
+    const m = { ...o } as Record<string, number>;
+    for (const [f, n] of Object.entries(v)) m[f] = Math.max(m[f] ?? 0, n as number);
+    out.days[k] = m as unknown as UserData['days'][string];
   }
+  out.trophies = { ...(b.trophies ?? {}) };
+  for (const [k, v] of Object.entries(a.trophies ?? {})) if (!out.trophies[k] || v < out.trophies[k]) out.trophies[k] = v;
+  out.claims = { ...(b.claims ?? {}) };
+  for (const [k, v] of Object.entries(a.claims ?? {})) out.claims[k] = [...new Set([...(out.claims[k] ?? []), ...v])];
   out.words = { ...b.words };
   for (const [k, v] of Object.entries(a.words)) {
     const o = out.words[k];

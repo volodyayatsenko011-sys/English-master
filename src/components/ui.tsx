@@ -5,7 +5,7 @@ export function Card({ children, className = '', onClick }: { children: ReactNod
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag onClick={onClick}
-      className={cx('rounded-3xl border border-[#E8DFC6] bg-white p-5 text-left shadow-sm dark:border-[#D4AF37]/15 dark:bg-[#171717]',
+      className={cx('rounded-3xl border border-[#E8DFC6] bg-white p-5 text-left shadow-sm dark:border-[#D4AF37]/15 dark:bg-[#141414]',
         onClick && 'block w-full transition hover:-translate-y-0.5 hover:border-[#D4AF37] hover:shadow-lg hover:shadow-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-[#F5D77A] dark:hover:border-[#D4AF37]/70',
         className)}>
       {children}

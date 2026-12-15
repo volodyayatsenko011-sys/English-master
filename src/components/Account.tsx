@@ -112,7 +112,7 @@ export function SaveProgressBanner() {
   const c = useCloud();
   if (!c.enabled || c.user) return null;
   return (
-    <a href="/progress" className="flex items-center justify-between gap-3 rounded-3xl border border-violet-200 bg-white p-4 hover:border-violet-400 dark:border-white/10 dark:bg-[#171717]">
+    <a href="/progress" className="flex items-center justify-between gap-3 rounded-3xl border border-violet-200 bg-white p-4 hover:border-violet-400 dark:border-white/10 dark:bg-[#141414]">
       <span><b>Збережи прогрес в акаунті</b><span className="block text-sm text-slate-500 dark:text-slate-400">Щоб він не губився і був однаковий на всіх пристроях.</span></span>
       <span className="shrink-0 font-bold text-violet-700 dark:text-cyan-300">Увійти →</span>
     </a>

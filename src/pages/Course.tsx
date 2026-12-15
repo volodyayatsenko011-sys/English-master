@@ -25,34 +25,45 @@ export function Course() {
   const [lvl, setLvl] = useState<Level>(() => (levelStats(d, 'A0').passed === levelStats(d, 'A0').total ? 'A1' : 'A0'));
   const ls = levelStats(d, lvl);
   const mods = MODULES.filter(m => m.level === lvl);
+  // наступна місія в цьому етапі — підсвічується як «поточна»
+  const nextId = LESSONS.find(l => l.level === lvl && !lessonPassed(d, l.id))?.id;
+  let n = 0;
 
   return (
     <div>
-      <PageHead title="Повний курс" sub="Сім рівнів від A0 до C2. Кожен рівень — модулі з послідовними уроками, практика після кожної теми, тест модуля і фінальний іспит." />
-      <Tabs value={lvl} onChange={setLvl} items={LEVELS.map(l => [l, l] as [Level, string])} />
-      <Card className="mb-6 !border-[#D4AF37]/50 !bg-gradient-to-br from-[#1f1808] to-[#080808] !text-white">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-4xl font-black">{lvl}</p>
-            <p className="text-white/85">{LEVEL_DESC[lvl]}</p>
-          </div>
-          {ls.total > 0 && (
-            <div className="w-full max-w-xs">
-              <p className="mb-1 text-sm font-semibold">Пройдено {ls.passed} з {ls.total} уроків</p>
-              <Bar value={ls.pct} className="!bg-white/20" />
-            </div>
-          )}
+      <section className="clip-hud hud-grid relative mb-5 overflow-hidden border border-[#D4AF37]/40 bg-gradient-to-br from-[#1c1505] to-[#080808] p-6">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#D4AF37]/20 blur-3xl" />
+        <p className="text-xs font-bold uppercase tracking-[.3em] text-[#D4AF37]">Кампанія</p>
+        <h1 className="font-display text-4xl font-black">Шлях до C2</h1>
+        <p className="mt-1 max-w-2xl text-white/65">Сім етапів від A0 до C2. Кожен етап складається з розділів-місій, а наприкінці розділу і етапу на тебе чекають випробування.</p>
+        <div className="relative mt-5 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Етап">
+          {LEVELS.map(l => {
+            const st = levelStats(d, l);
+            const done = st.total > 0 && st.passed === st.total;
+            return (
+              <button key={l} role="tab" aria-selected={lvl === l} onClick={() => setLvl(l)}
+                className={cx('min-h-14 min-w-16 shrink-0 rounded-xl border px-3 text-left transition', lvl === l ? 'border-[#F5D77A] bg-[#D4AF37]/20' : 'border-white/10 bg-black/30 hover:border-[#D4AF37]/50')}>
+                <span className={cx('block font-display text-lg font-black', done ? 'text-[#F5D77A]' : st.total ? 'text-white' : 'text-white/35')}>{l}{done && ' ✓'}</span>
+                <span className="block text-[10px] font-bold text-white/45">{st.total ? `${st.passed}/${st.total}` : 'скоро'}</span>
+              </button>
+            );
+          })}
         </div>
-      </Card>
+      </section>
+
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#141414] p-4">
+        <div><p className="font-display text-2xl font-black">Етап {lvl}</p><p className="text-sm text-white/60">{LEVEL_DESC[lvl]}</p></div>
+        {ls.total > 0 && <div className="w-full max-w-xs"><div className="mb-1 flex justify-between text-xs font-bold"><span className="text-white/55">Прогрес етапу</span><span className="text-[#F5D77A]">{ls.pct}%</span></div><div className="h-2.5 overflow-hidden rounded-full bg-white/10"><div className="fx-bar h-full rounded-full bg-gradient-to-r from-[#8C6D1A] to-[#F5D77A]" style={{ width: `${Math.max(2, ls.pct)}%` }} /></div></div>}
+      </div>
 
       {mods.length === 0 ? (
-        <div>
-          <Empty title={`Програма рівня ${lvl}`} text="Уроки цього рівня додаються наступним етапом. Ось затверджена програма модулів — вона відкриється по черзі після A1." />
-          <ol className="mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-3xl border border-dashed border-white/15 p-6">
+          <p className="font-display text-xl font-black">Етап {lvl} відкриється згодом</p>
+          <p className="mt-1 text-white/60">Затверджена програма розділів — вони стануть доступні по черзі після A1:</p>
+          <ol className="mt-4 grid gap-2 sm:grid-cols-2">
             {ROADMAP[lvl as keyof typeof ROADMAP].map((t, i) => (
-              <li key={t} className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/5">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-100 text-sm font-bold dark:bg-white/10">{i + 1}</span>
-                <span className="font-semibold">{t}</span>
+              <li key={t} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#141414] p-3 opacity-80">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/5 text-sm">🔒</span><span><span className="block text-[10px] font-bold uppercase tracking-widest text-white/40">Розділ {i + 1}</span><span className="font-semibold">{t}</span></span>
               </li>
             ))}
           </ol>
@@ -62,42 +73,51 @@ export function Course() {
           {mods.map((m, mi) => {
             const lessons = LESSONS.filter(l => l.module === m.id);
             const done = lessons.filter(l => lessonPassed(d, l.id)).length;
+            const clear = done === lessons.length;
             return (
-              <section key={m.id}>
-                <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-semibold text-violet-700 dark:text-cyan-300">Модуль {mi + 1} · {done}/{lessons.length}</p>
-                    <h2 className="text-2xl font-bold">{m.title}</h2>
-                    <p className="text-slate-600 dark:text-slate-400">{m.desc}</p>
+              <section key={m.id} aria-label={`Розділ ${mi + 1}: ${m.title}`}>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className={cx('grid h-12 w-12 place-items-center font-display text-lg font-black', clear ? 'bg-gradient-to-b from-[#F5D77A] to-[#B8962B] text-black' : 'border border-[#D4AF37]/40 text-[#F5D77A]')} style={{ clipPath: 'polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)' }}>{mi + 1}</span>
+                    <div><p className="text-[11px] font-black uppercase tracking-[.25em] text-[#D4AF37]">Розділ {mi + 1} · {done}/{lessons.length}</p><h2 className="font-display text-2xl font-black">{m.title}</h2><p className="text-sm text-white/55">{m.desc}</p></div>
                   </div>
-                  <a href={`/test-module-${m.id}`}><Btn kind="soft">Тест модуля</Btn></a>
+                  <a href={`/test-module-${m.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D4AF37]/50 px-4 text-sm font-bold text-[#F5D77A] hover:bg-[#D4AF37]/10">⚔ Випробування розділу</a>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {lessons.map((l, i) => {
+                {/* Шлях місій: зигзаг на телефоні, сітка на комп'ютері */}
+                <ol className="relative grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {lessons.map(l => {
+                    n++;
                     const r = d.lessons[l.id];
                     const ok = lessonPassed(d, l.id);
+                    const cur = l.id === nextId;
+                    const stars = r ? (r.score / r.total >= 1 ? 3 : r.score / r.total >= 0.85 ? 2 : r.score / r.total >= 0.7 ? 1 : 0) : 0;
                     return (
-                      <Card key={l.id} onClick={() => go(`lesson-${l.id}`)} className={cx(ok && 'border-emerald-300 dark:border-emerald-400/30')}>
-                        <div className="flex items-center justify-between">
-                          <span className={cx('grid h-9 w-9 place-items-center rounded-full text-sm font-bold', ok ? 'bg-emerald-500 text-white' : 'bg-violet-100 text-violet-800 dark:bg-white/10 dark:text-white')}>{ok ? '✓' : i + 1}</span>
-                          {r && <Pill tone={ok ? 'green' : 'amber'}>{r.score}/{r.total}</Pill>}
-                        </div>
-                        <p className="mt-3 text-lg font-bold leading-snug">{l.title}</p>
-                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{l.goal}</p>
-                      </Card>
+                      <li key={l.id}>
+                        <a href={`/lesson-${l.id}`} className={cx('group relative flex h-full items-start gap-3 rounded-2xl border p-4 transition hover:-translate-y-0.5',
+                          ok ? 'border-[#D4AF37]/50 bg-gradient-to-br from-[#1f1808] to-[#141414]' : cur ? 'fx-glow border-[#F5D77A] bg-[#141414]' : 'border-white/10 bg-[#141414] hover:border-[#D4AF37]/50')}>
+                          <span className={cx('grid h-11 w-11 shrink-0 place-items-center rounded-xl font-display font-black', ok ? 'bg-gradient-to-b from-[#F5D77A] to-[#D4AF37] text-black' : cur ? 'bg-[#D4AF37]/20 text-[#F5D77A]' : 'bg-white/5 text-white/50')}>{ok ? '✓' : cur ? '▶' : n}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[10px] font-black uppercase tracking-[.2em] text-[#D4AF37]">{cur ? 'Поточна місія' : `Місія ${n}`}</span>
+                            <span className="block font-bold leading-snug">{l.title}</span>
+                            <span className="mt-0.5 block text-xs text-white/50">{l.goal}</span>
+                            <span className="mt-2 flex items-center gap-2">
+                              <span className="flex gap-0.5" aria-label={`${stars} з 3 зірок`}>{[1, 2, 3].map(i => <span key={i} className={i <= stars ? 'text-[#F5D77A]' : 'text-white/15'}>★</span>)}</span>
+                              {r && <span className="text-[11px] tabular-nums text-white/50">{r.score}/{r.total}</span>}
+                              <span className="ml-auto text-[11px] font-bold text-[#D4AF37]">+10 XP</span>
+                            </span>
+                          </span>
+                        </a>
+                      </li>
                     );
                   })}
-                </div>
+                </ol>
               </section>
             );
           })}
-          <Card className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-bold">Фінальний іспит рівня {lvl}</h2>
-              <p className="text-slate-600 dark:text-slate-400">25 завдань з усіх тем рівня. Зараховано від 70%.</p>
-            </div>
-            <a href={`/test-final-${lvl}`}><Btn>Скласти іспит</Btn></a>
-          </Card>
+          <div className="clip-hud flex flex-wrap items-center justify-between gap-4 border border-[#D4AF37]/50 bg-gradient-to-r from-[#1f1808] to-[#141414] p-5">
+            <div><p className="text-[11px] font-black uppercase tracking-[.25em] text-[#D4AF37]">Фінальне випробування</p><h2 className="font-display text-2xl font-black">Іспит етапу {lvl}</h2><p className="text-sm text-white/60">25 завдань з усіх тем етапу. Зараховано від 70%.</p></div>
+            <a href={`/test-final-${lvl}`}><Btn>Кинути виклик</Btn></a>
+          </div>
         </div>
       )}
     </div>
@@ -118,13 +138,13 @@ export function LessonPage({ id }: { id: string }) {
 
   return (
     <div>
-      <Back to="course" label="До курсу" />
+      <Back to="course" label="До кампанії" />
       <div className="mb-6">
         <div className="flex flex-wrap items-center gap-2"><Pill>{l.level}</Pill><span className="text-sm text-slate-500">{MODULES.find(m => m.id === l.module)?.title} · урок {idx + 1} з {LESSONS.length}</span>{r && <Pill tone={lessonPassed(d, l.id) ? 'green' : 'amber'}>Найкращий результат {r.score}/{r.total}</Pill>}</div>
         <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{l.title}</h1>
         <p className="mt-1 text-slate-600 dark:text-slate-300"><b>Мета:</b> {l.goal}</p>
       </div>
-      <Tabs value={stage} onChange={setStage} items={[['learn', '1. Вивчення'], ['practice', `2. Практика (${l.ex.length})`]]} />
+      <Tabs value={stage} onChange={setStage} items={[['learn', '1. Брифінг'], ['practice', `2. Місія (${l.ex.length} завдань)`]]} />
 
       {stage === 'learn' ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -144,7 +164,7 @@ export function LessonPage({ id }: { id: string }) {
                 </ul>
               </Card>
             )}
-            <Btn onClick={() => { setStage('practice'); scrollTo({ top: 0 }); }}>До практики →</Btn>
+            <Btn onClick={() => { setStage('practice'); scrollTo({ top: 0 }); }}>Почати місію →</Btn>
           </div>
           <div className="space-y-6">
             {l.grammar.length > 0 && (
@@ -182,7 +202,7 @@ export function LessonPage({ id }: { id: string }) {
           <Runner key={run} items={l.ex.map(e => ({ ...e, topic: l.grammar[0] }))}
             onFinish={(s, t) => finishLesson(l.id, l.title, s, t)}
             onExit={() => { if (next) go(`lesson-${next.id}`); else go('course'); }}
-            finishLabel={next ? `Наступний урок: ${next.title} →` : 'До курсу'} />
+            finishLabel={next ? `Наступна місія: ${next.title} →` : 'До кампанії'} />
           <button className="mt-4 text-sm font-semibold text-violet-700 dark:text-cyan-300" onClick={() => setRun(r => r + 1)}>↻ Почати практику заново</button>
         </Card>
       )}

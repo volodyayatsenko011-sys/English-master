@@ -68,7 +68,7 @@ function DialogueView({ id, onBack }: { id: string; onBack: () => void }) {
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <Btn onClick={() => (cur >= 0 ? (stopSpeak(), setCur(-1)) : speakLines(x.lines, setCur, rate))}>{cur >= 0 ? '■ Стоп' : '▶ Слухати діалог'}</Btn>
             <label className="flex items-center gap-2 text-sm font-semibold">Швидкість
-              <select value={rate} onChange={e => setRate(+e.target.value)} className="min-h-10 rounded-xl border border-slate-200 bg-white px-2 text-base dark:border-white/10 dark:bg-[#171717]">
+              <select value={rate} onChange={e => setRate(+e.target.value)} className="min-h-10 rounded-xl border border-slate-200 bg-white px-2 text-base dark:border-white/10 dark:bg-[#141414]">
                 <option value={0.7}>повільно</option><option value={0.9}>нормально</option><option value={1.05}>швидко</option>
               </select>
             </label>

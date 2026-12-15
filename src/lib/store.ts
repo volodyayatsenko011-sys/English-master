@@ -10,6 +10,7 @@ export interface Settings {
   accent: 'en-GB' | 'en-US';
   dailyGoal: number; // XP на день
   name: string;
+  avatar?: string; // емблема аватара (components/Player AVATARS)
 }
 
 export interface UserData {
@@ -21,11 +22,17 @@ export interface UserData {
   topics: Record<string, { right: number; wrong: number }>;
   tests: { id: string; title: string; score: number; total: number; at: string; level?: string }[];
   words: Record<string, { added: string; box: number; due: string }>;
-  days: Record<string, { xp: number; ex: number }>;
+  days: Record<string, Day>;
+  trophies?: Record<string, string>;   // id трофея → дата отримання
+  claims?: Record<string, string[]>;   // дата → отримані нагороди щоденних місій
   history: { at: string; text: string }[];
   placement?: { level: string; at: string };
   done: Record<string, number>; // reading / listening / writing / grammar-практика: id -> найкращий %
 }
+
+/** Статистика дня (поля, крім xp/ex, додано для щоденних місій; старі дані сумісні). */
+export interface Day { xp: number; ex: number; ok?: number; lessons?: number; reviews?: number; sets?: number; tests?: number; matches?: number; wins?: number }
+export type DayCounter = 'ok' | 'lessons' | 'reviews' | 'sets' | 'tests' | 'matches' | 'wins';
 
 export interface ProgressRepository {
   load(): UserData | null;
@@ -68,7 +75,8 @@ export function fresh(): UserData {
 }
 
 function createStore(repo: ProgressRepository) {
-  let data: UserData = { ...fresh(), ...(repo.load() ?? {}) };
+  const loaded = repo.load();
+  let data: UserData = { ...fresh(), ...(loaded ?? {}), settings: { ...fresh().settings, ...(loaded?.settings ?? {}) } };
   const subs = new Set<() => void>();
   const emit = () => { repo.save(data); subs.forEach(f => f()); };
 
@@ -100,17 +108,18 @@ function log(d: UserData, text: string) {
   if (d.history.length > 300) d.history.length = 300;
 }
 
-function addXp(d: UserData, xp: number, ex = 0) {
+export function addXp(d: UserData, xp: number, ex = 0, counters: Partial<Record<DayCounter, number>> = {}) {
   const k = today();
-  const day = d.days[k] ?? { xp: 0, ex: 0 };
+  const day: Day = d.days[k] ?? { xp: 0, ex: 0 };
   day.xp += xp; day.ex += ex;
+  for (const [c, n] of Object.entries(counters) as [DayCounter, number][]) day[c] = (day[c] ?? 0) + n;
   d.days[k] = day;
 }
 
 /** Відповідь на вправу: XP + статистика теми (для «слабких тем»). */
 export function recordAnswer(topic: string | undefined, ok: boolean) {
   store.update(d => {
-    addXp(d, ok ? 2 : 0, 1);
+    addXp(d, ok ? 2 : 0, 1, { ok: ok ? 1 : 0 });
     if (topic) {
       const t = d.topics[topic] ?? { right: 0, wrong: 0 };
       if (ok) t.right++; else t.wrong++;
@@ -123,7 +132,7 @@ export function finishLesson(id: string, title: string, score: number, total: nu
   store.update(d => {
     const prev = d.lessons[id];
     if (!prev || score >= prev.score) d.lessons[id] = { score, total, at: new Date().toISOString() };
-    addXp(d, 10);
+    addXp(d, 10, 0, { lessons: 1 });
     log(d, `Урок «${title}»: ${score}/${total}`);
   });
 }
@@ -132,7 +141,7 @@ export function finishTest(id: string, title: string, score: number, total: numb
   store.update(d => {
     d.tests.unshift({ id, title, score, total, at: new Date().toISOString(), level });
     if (d.tests.length > 100) d.tests.length = 100;
-    addXp(d, 15);
+    addXp(d, 15, 0, { tests: 1 });
     log(d, `${title}: ${score}/${total}`);
   });
 }
@@ -144,7 +153,7 @@ export function setPlacement(level: string) {
 export function markDone(id: string, title: string, pct: number) {
   store.update(d => {
     d.done[id] = Math.max(pct, d.done[id] ?? 0);
-    addXp(d, 5);
+    addXp(d, 5, 0, { sets: 1 });
     log(d, `${title}: ${pct}%`);
   });
 }
@@ -167,12 +176,33 @@ export function reviewWord(id: string, ok: boolean) {
     const due = new Date();
     due.setDate(due.getDate() + BOX_DAYS[w.box]);
     w.due = today(due);
-    addXp(d, ok ? 1 : 0, 1);
+    addXp(d, ok ? 1 : 0, 1, { reviews: 1 });
   });
 }
 
 /** Слово вважається вивченим, коли воно в 3-й коробці або вище (пройшло ≥3 успішні повторення). */
 export const isLearned = (box: number) => box >= 3;
+
+/** Отримати нагороду щоденної місії (один раз на день). */
+export function claimMission(id: string, xp: number, title: string) {
+  store.update(d => {
+    const k = today();
+    const list = (d.claims ??= {})[k] ?? [];
+    if (list.includes(id)) return;
+    d.claims[k] = [...list, id];
+    addXp(d, xp);
+    log(d, `Місія «${title}»: +${xp} XP`);
+  });
+}
+
+/** Зафіксувати нові трофеї (дата першого отримання). */
+export function unlockTrophies(ids: string[]) {
+  if (!ids.length) return;
+  store.update(d => {
+    const t = (d.trophies ??= {});
+    for (const id of ids) if (!t[id]) { t[id] = new Date().toISOString(); log(d, `Трофей отримано`); }
+  });
+}
 
 export function setSettings(p: Partial<Settings>) {
   store.update(d => { d.settings = { ...d.settings, ...p }; });

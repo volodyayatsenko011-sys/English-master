@@ -186,6 +186,21 @@ function Hub({ go }: { go: (v: View) => void }) {
               </div>
             ))}</div>
           </GoldCard>
+          {/* Нагороди сезону: рамки аватара за піковий ранг */}
+          <GoldCard>
+            <h2 className="text-lg font-extrabold">Ranked-нагороди</h2>
+            <p className="mb-3 text-xs text-white/55">Кожен досягнутий ранг відкриває рамку аватара — вона показується в профілі, лобі й меню.</p>
+            <div className="grid grid-cols-3 gap-2">{TIERS.map((t, i) => {
+              const ok = me.peak_tier >= i;
+              return (
+                <div key={t.name} className={cx('flex flex-col items-center rounded-xl border p-2 text-center', ok ? 'border-[#D4AF37]/50 bg-[#D4AF37]/5' : 'border-white/10 opacity-40')}>
+                  <span className="grid h-10 w-10 place-items-center rounded-full p-[3px]" style={{ background: ok ? t.color : '#333' }}><span className="grid h-full w-full place-items-center rounded-full bg-[#080808] text-xs">{ok ? '✓' : '🔒'}</span></span>
+                  <span className="mt-1 text-[10px] font-black" style={{ color: t.color }}>{t.name}</span>
+                </div>
+              );
+            })}</div>
+            <a href="/progress" className="mt-3 inline-block text-sm font-bold text-[#F5D77A] underline">Обрати аватар у профілі →</a>
+          </GoldCard>
           {/* Ім'я */}
           <GoldCard>
             <h2 className="text-lg font-extrabold">Ім'я в рейтингу</h2>
@@ -475,7 +490,16 @@ function Result({ s, onExit }: { s: MatchState; onExit: () => void }) {
         <p className={cx('mt-1 text-5xl font-black', win ? 'text-[#F5D77A]' : draw ? 'text-white' : 'text-red-300')}>{win ? 'ПЕРЕМОГА' : draw ? 'НІЧИЯ' : 'ПОРАЗКА'}</p>
         <p className={cx('mt-2 text-3xl font-black tabular-nums', me.delta > 0 ? 'text-[#F5D77A]' : me.delta < 0 ? 'text-red-300' : 'text-white/70')}>{me.delta > 0 ? '+' : ''}{me.delta} ELO</p>
         <p className="text-white/65">{me.elo_before} → {after} · +{me.correct * 2 + (win ? 10 : 0)} XP</p>
-        {crossed && <div className="mt-4 flex items-center justify-center gap-3"><TierEmblem tier={tierOf(after)} size={56} /><p className="text-lg font-extrabold">Новий ранг: <TierName tier={tierOf(after)} /></p></div>}
+        {crossed && (tierOf(after) > tierOf(me.elo_before) ? (
+          <div className="relative mt-5 overflow-hidden rounded-2xl border border-[#F5D77A]/60 bg-[#D4AF37]/10 py-5">
+            <div className="fx-rays pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+            <p className="relative text-xs font-black uppercase tracking-[.35em] text-[#F5D77A]">Підвищення рангу</p>
+            <div className="fx-levelup relative mt-2 flex items-center justify-center gap-3"><TierEmblem tier={tierOf(after)} size={72} /><p className="font-display text-2xl font-black"><TierName tier={tierOf(after)} /></p></div>
+            <p className="relative mt-1 text-sm text-white/70">Відкрито нову рамку аватара в профілі</p>
+          </div>
+        ) : (
+          <div className="mt-4 flex items-center justify-center gap-3 opacity-80"><TierEmblem tier={tierOf(after)} size={48} /><p className="font-bold">Ранг знижено: <TierName tier={tierOf(after)} /></p></div>
+        ))}
         {s.flags.some(f => f.includes('too_fast')) && <p className="mt-3 text-sm text-red-200">Відповіді надійшли неможливо швидко — результат анульовано.</p>}
         {s.flags.includes('repeat_pair') && <p className="mt-3 text-sm text-white/60">Повторний матч з тим самим суперником — ELO зараховано частково (захист від фарму).</p>}
       </GoldCard>

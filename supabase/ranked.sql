@@ -222,7 +222,8 @@ begin
   if found then return p; end if;
   select coalesce(nullif(btrim(pl.name), ''), split_part(u.email, '@', 1), 'Гравець') into nm
   from auth.users u left join players pl on pl.user_id = u.id where u.id = uid;
-  insert into rk_players (user_id, name) values (uid, left(coalesce(nm, 'Гравець'), 30)) returning * into p;
+  insert into rk_players (user_id, name) values (uid, left(coalesce(nm, 'Гравець'), 30)) on conflict (user_id) do nothing;
+  select * into p from rk_players where user_id = uid;
   return p;
 exception when undefined_table then
   insert into rk_players (user_id) values (uid) on conflict do nothing;
