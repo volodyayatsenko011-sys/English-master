@@ -8,3 +8,13 @@ input, textarea, select { font-size: 16px; } /* без автозуму в Safar
 .fade { animation: fade .35s ease; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Ranked: Black & Gold ---------- */
+.rk-crown { animation: rk-bob 3s ease-in-out infinite; transform-origin: 50% 60%; }
+@keyframes rk-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+.rk-shine { position: relative; overflow: hidden; }
+.rk-shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(245, 215, 122, .28) 50%, transparent 65%); transform: translateX(-100%); animation: rk-shine 4.5s ease-in-out infinite; pointer-events: none; }
+@keyframes rk-shine { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.rk-pulse { animation: rk-pulse 1.6s ease-in-out infinite; }
+@keyframes rk-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, .55); } 50% { box-shadow: 0 0 0 14px rgba(212, 175, 55, 0); } }
+@media (prefers-reduced-motion: reduce) { .rk-crown, .rk-shine::after, .rk-pulse { animation: none !important; } }

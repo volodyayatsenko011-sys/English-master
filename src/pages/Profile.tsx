@@ -7,6 +7,7 @@ import { wordById } from '../data/vocab';
 import { Card, Btn, Pill, Bar, Ring, PageHead, Empty } from '../components/ui';
 import { CalendarCard } from './Home';
 import { AccountCard } from '../components/Account';
+import { RankedCard } from '../components/RankedCard';
 import { overwriteCloud } from '../lib/cloud';
 import { cx, fmtDate, pct } from '../lib/util';
 
@@ -23,6 +24,7 @@ export function Profile() {
     <div className="space-y-6">
       <PageHead title="Особистий кабінет" sub="Уся статистика рахується з твоїх реальних відповідей. Увійди в акаунт, щоб прогрес був однаковий на всіх пристроях." />
       <AccountCard />
+      <RankedCard />
 
       <div className="grid gap-4 md:grid-cols-[auto_minmax(0,1fr)]">
         <Card className="flex items-center gap-5">

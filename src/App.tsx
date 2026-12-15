@@ -13,6 +13,8 @@ import { Reading, TextPage, Writing, WritePage } from './pages/TextSkills';
 import { Tests, TestPage } from './pages/Tests';
 import { Profile } from './pages/Profile';
 import { League } from './pages/League';
+import { Ranked } from './pages/Ranked';
+import { World } from './pages/World';
 
 const ICONS: Record<string, string> = {
   home: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -26,6 +28,8 @@ const ICONS: Record<string, string> = {
   writing: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   tests: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8',
   progress: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  ranked: 'M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z',
+  world: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
   league: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
 };
@@ -40,7 +44,7 @@ export function Icon({ name, className = '' }: { name: string; className?: strin
 
 export const NAV: [string, string][] = [
   ['home', 'Головна'], ['course', 'Курс'], ['grammar', 'Граматика'], ['dict', 'Словник'], ['practice', 'Практика'],
-  ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', 'Тести'], ['league', 'Ліга'], ['progress', 'Мій прогрес'],
+  ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', 'Тести'], ['ranked', 'Ranked'], ['world', 'World Ranking'], ['league', 'Ліга'], ['progress', 'Мій прогрес'],
 ];
 const MOBILE = ['home', 'course', 'grammar', 'practice'];
 const SECTION: Record<string, string> = { lesson: 'course', topic: 'grammar', text: 'reading', write: 'writing', test: 'tests' };
@@ -106,6 +110,8 @@ export function App() {
     case 'test': page = <TestPage id={arg} />; break;
     case 'progress': page = <Profile />; break;
     case 'league': page = <League />; break;
+    case 'ranked': page = <Ranked />; break;
+    case 'world': page = <World />; break;
     default: page = <Home />;
   }
 
