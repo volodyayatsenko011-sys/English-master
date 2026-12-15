@@ -21,6 +21,8 @@ import { GameFx } from './components/GameFx';
 import { Avatar } from './components/Player';
 import { levelInfo } from './lib/game';
 import { totalXp } from './lib/progress';
+import { t } from './i18n';
+import { LangSwitch, LangSync } from './components/LangSwitch';
 
 const ICONS: Record<string, string> = {
   home: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -52,12 +54,12 @@ export function Icon({ name, className = '' }: { name: string; className?: strin
 
 /** Навігація, згрупована як у ігровому лаунчері. */
 export const NAV_GROUPS: { title: string; items: [string, string][] }[] = [
-  { title: 'Грати', items: [['home', 'Лобі'], ['ranked', 'Ranked Арена'], ['world', 'World Ranking'], ['league', 'Ліги']] },
-  { title: 'Навчання', items: [['course', 'Кампанія'], ['grammar', 'Дерево граматики'], ['dict', 'Колекція слів'], ['practice', 'Тренування'], ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', 'Випробування']] },
-  { title: 'Гравець', items: [['progress', 'Профіль'], ['trophies', 'Трофеї'], ['stats', 'Статистика']] },
+  { title: t('app.hraty'), items: [['home', t('app.lobi')], ['ranked', t('app.ranked_arena')], ['world', 'World Ranking'], ['league', t('app.lihy')]] },
+  { title: t('app.navchannia'), items: [['course', t('app.kampaniia')], ['grammar', t('app.derevo_hramatyky')], ['dict', t('app.kolektsiia_sliv')], ['practice', t('app.trenuvannia')], ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', t('app.vyprobuvannia')]] },
+  { title: t('app.hravets'), items: [['progress', t('app.profil')], ['trophies', t('app.trofei')], ['stats', t('app.statystyka')]] },
 ];
 export const NAV: [string, string][] = NAV_GROUPS.flatMap(g => g.items);
-const MOBILE: [string, string][] = [['home', 'Лобі'], ['course', 'Кампанія'], ['ranked', 'Арена'], ['progress', 'Профіль']];
+const MOBILE: [string, string][] = [['home', t('app.lobi')], ['course', t('app.kampaniia')], ['ranked', t('app.arena')], ['progress', t('app.profil')]];
 const SECTION: Record<string, string> = { lesson: 'course', topic: 'grammar', text: 'reading', write: 'writing', test: 'tests' };
 
 function useRoute() {
@@ -115,21 +117,23 @@ export function App() {
     <div className="dark">
       <div className="min-h-dvh bg-[#080808] text-slate-100">
         <GameFx />
+        <LangSync />
         {/* Бічна панель (комп'ютер) — як у ігровому лаунчері */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[#D4AF37]/15 bg-[#0b0b0b] lg:flex">
           <a href="/home" className="flex items-center gap-2.5 px-5 pb-4 pt-6">
             <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#D4AF37]/60 bg-[#080808] font-display text-xl font-black text-[#F5D77A]">E</span>
             <span className="font-display text-lg font-black leading-tight tracking-wide">ENGLISH<br /><span className="text-[#D4AF37]">MASTER</span></span>
           </a>
+          <div className="mx-4 mb-3"><LangSwitch full className="w-full" /></div>
           <a href="/progress" className="mx-4 mb-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#141414] p-3 transition hover:border-[#D4AF37]/50">
-            <Avatar name={d.settings.name || 'Гравець'} level={lvl} size={44} badge={false} />
+            <Avatar name={d.settings.name || t('app.hravets')} level={lvl} size={44} badge={false} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold">{d.settings.name || 'Гравець'}</span>
-              <span className="block text-[11px] font-bold text-[#D4AF37]">РІВЕНЬ {lvl}</span>
+              <span className="block truncate text-sm font-bold">{d.settings.name || t('app.hravets')}</span>
+              <span className="block text-[11px] font-bold text-[#D4AF37]">{t('app.riven')} {lvl}</span>
               <MiniXp xp={totalXp(d)} />
             </span>
           </a>
-          <nav className="flex-1 overflow-y-auto px-3 pb-6" aria-label="Розділи">
+          <nav className="flex-1 overflow-y-auto px-3 pb-6" aria-label={t('app.rozdily')}>
             {NAV_GROUPS.map(g => (
               <div key={g.title} className="mb-3">
                 <p className="px-3 pb-1 pt-2 text-[10px] font-black uppercase tracking-[.3em] text-white/35">{g.title}</p>
@@ -151,12 +155,15 @@ export function App() {
           <div className="flex h-14 items-center justify-between px-4">
             <a href="/home" className="flex items-center gap-2 font-display font-black tracking-wide">
               <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#D4AF37]/60 font-display text-[#F5D77A]">E</span>
-              ENGLISH <span className="text-[#D4AF37]">MASTER</span>
+              <span className="hidden min-[370px]:inline">ENGLISH <span className="text-[#D4AF37]">MASTER</span></span>
             </a>
-            <a href="/progress" className="flex items-center gap-2" aria-label={`Профіль, рівень ${lvl}`}>
+            <div className="flex items-center gap-2">
+            <LangSwitch />
+            <a href="/progress" className="flex items-center gap-2" aria-label={t('app.profil_riven', { lvl: lvl })}>
               <span className="text-right leading-tight"><span className="block font-display text-xs font-black text-[#F5D77A]">LV {lvl}</span><MiniXp xp={totalXp(d)} w="w-14" /></span>
-              <Avatar name={d.settings.name || 'Гравець'} level={lvl} size={36} badge={false} />
+              <Avatar name={d.settings.name || t('app.hravets')} level={lvl} size={36} badge={false} />
             </a>
+            </div>
           </div>
         </header>
 
@@ -165,7 +172,7 @@ export function App() {
         </main>
 
         {/* Нижня навігація (телефон) */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D4AF37]/20 bg-[#0b0b0b]/95 backdrop-blur lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Основна навігація">
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D4AF37]/20 bg-[#0b0b0b]/95 backdrop-blur lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label={t('app.osnovna_navihatsiia')}>
           <div className="grid grid-cols-5">
             {MOBILE.map(([k, label]) => (
               <a key={k} href={`/${k}`} className={cx('relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold', section === k ? 'text-[#F5D77A]' : 'text-slate-500')}>
@@ -175,8 +182,7 @@ export function App() {
             ))}
             <button onClick={() => setMore(m => !m)} aria-expanded={more}
               className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold', more || !MOBILE.some(([k]) => k === section) ? 'text-[#F5D77A]' : 'text-slate-500')}>
-              <Icon name="more" className="h-6 w-6" />Ще
-            </button>
+              <Icon name="more" className="h-6 w-6" />{t('app.shche')}</button>
           </div>
         </nav>
         {more && (

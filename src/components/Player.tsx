@@ -7,6 +7,7 @@ import { ranked, TIERS, type Me } from '../lib/ranked';
 import { weekXp, LEAGUES, currentLeague } from '../lib/league';
 import { TierEmblem, TierName } from './RankBadge';
 import { cx } from '../lib/util';
+import { t } from '../i18n';
 
 // ---------- Кеш рейтингового профілю (один запит на сесію сторінки) ----------
 let rkCache: Me | null = null;
@@ -27,14 +28,14 @@ export function useRankedMe(): Me | null {
 
 /** Емблеми аватара (обираються в профілі). */
 export const AVATARS: { id: string; name: string; path?: string }[] = [
-  { id: 'letter', name: 'Ініціал' },
-  { id: 'crown', name: 'Корона', path: 'M22 66 28 34l12 14 10-20 10 20 12-14 6 32z' },
-  { id: 'sword', name: 'Клинок', path: 'M66 22l12 0 0 12-30 30 6 6-6 6-6-6-8 8-6-6 8-8-6-6 6-6 6 6z' },
-  { id: 'star', name: 'Зірка', path: 'M50 20l8.8 18 19.8 2.9-14.3 14 3.4 19.7L50 65.3 32.3 74.6l3.4-19.7-14.3-14 19.8-2.9z' },
-  { id: 'bolt', name: 'Блискавка', path: 'M56 18 30 54h16l-6 28 28-38H52z' },
-  { id: 'book', name: 'Книга', path: 'M24 28c10-4 18-4 26 2 8-6 16-6 26-2v44c-10-4-18-4-26 2-8-6-16-6-26-2zM50 30v44' },
-  { id: 'shield', name: 'Щит', path: 'M50 20 74 28v18c0 15-10 25-24 30-14-5-24-15-24-30V28z' },
-  { id: 'flame', name: 'Полум\'я', path: 'M50 18c4 12 18 18 18 34a18 18 0 0 1-36 0c0-9 5-14 8-20 2 6 5 9 8 10-2-8 0-16 2-24z' },
+  { id: 'letter', name: t('player.initsial') },
+  { id: 'crown', name: t('player.korona'), path: 'M22 66 28 34l12 14 10-20 10 20 12-14 6 32z' },
+  { id: 'sword', name: t('player.klynok'), path: 'M66 22l12 0 0 12-30 30 6 6-6 6-6-6-8 8-6-6 8-8-6-6 6-6 6 6z' },
+  { id: 'star', name: t('player.zirka'), path: 'M50 20l8.8 18 19.8 2.9-14.3 14 3.4 19.7L50 65.3 32.3 74.6l3.4-19.7-14.3-14 19.8-2.9z' },
+  { id: 'bolt', name: t('player.blyskavka'), path: 'M56 18 30 54h16l-6 28 28-38H52z' },
+  { id: 'book', name: t('player.knyha'), path: 'M24 28c10-4 18-4 26 2 8-6 16-6 26-2v44c-10-4-18-4-26 2-8-6-16-6-26-2zM50 30v44' },
+  { id: 'shield', name: t('player.shchyt'), path: 'M50 20 74 28v18c0 15-10 25-24 30-14-5-24-15-24-30V28z' },
+  { id: 'flame', name: t('player.polum_ia'), path: 'M50 18c4 12 18 18 18 34a18 18 0 0 1-36 0c0-9 5-14 8-20 2 6 5 9 8 10-2-8 0-16 2-24z' },
 ];
 
 /** Аватар: емблема або ініціал у гранчастій рамці; колір рамки — нагорода за пікову лігу Ranked. */
@@ -61,7 +62,7 @@ export function XpBar({ xp, className = '' }: { xp: number; className?: string }
   const l = levelInfo(xp);
   return (
     <div className={className}>
-      <div className="mb-1 flex justify-between text-[11px] font-bold uppercase tracking-wider text-white/55"><span>Рівень {l.level} → {l.level + 1}</span><span className="tabular-nums text-[#F5D77A]">{l.into} / {l.need} XP</span></div>
+      <div className="mb-1 flex justify-between text-[11px] font-bold uppercase tracking-wider text-white/55"><span>{t('player.riven')} {l.level} → {l.level + 1}</span><span className="tabular-nums text-[#F5D77A]">{l.into} / {l.need} XP</span></div>
       <div className="h-2.5 overflow-hidden rounded-full bg-white/10"><div className="fx-bar h-full rounded-full bg-gradient-to-r from-[#8C6D1A] via-[#D4AF37] to-[#F5D77A]" style={{ width: `${Math.max(2, l.pct)}%` }} /></div>
     </div>
   );
@@ -74,7 +75,7 @@ export function PlayerHero({ compact }: { compact?: boolean }) {
   const me = useRankedMe();
   const xp = totalXp(d);
   const l = levelInfo(xp);
-  const name = d.settings.name || me?.player.name || c.user?.email?.split('@')[0] || 'Гравець';
+  const name = d.settings.name || me?.player.name || c.user?.email?.split('@')[0] || t('player.hravets');
   const lg = currentLeague();
   const title = me?.position && me.position <= 3 ? me.position : null;
   const st = streak(d);
@@ -92,20 +93,20 @@ export function PlayerHero({ compact }: { compact?: boolean }) {
       <div className="relative mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <a href="/ranked" className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-2.5 transition hover:border-[#D4AF37]/60">
           {me ? <TierEmblem tier={me.tier} title={title} size={34} /> : <span className="grid h-[34px] w-[34px] place-items-center rounded-lg border border-[#D4AF37]/40 text-xs font-black text-[#D4AF37]">RK</span>}
-          <span className="min-w-0"><span className="block text-[10px] font-bold uppercase tracking-wider text-white/50">Ранг</span>
-            {me ? <span className="block truncate text-sm"><TierName tier={me.tier} title={title} /> <span className="text-white/60">{me.player.elo}</span></span> : <span className="block text-sm font-bold text-white/70">{c.user ? 'Арена' : 'Увійди'}</span>}</span>
+          <span className="min-w-0"><span className="block text-[10px] font-bold uppercase tracking-wider text-white/50">{t('player.ranh')}</span>
+            {me ? <span className="block truncate text-sm"><TierName tier={me.tier} title={title} /> <span className="text-white/60">{me.player.elo}</span></span> : <span className="block text-sm font-bold text-white/70">{c.user ? t('player.arena') : t('player.uviidy')}</span>}</span>
         </a>
         <a href="/league" className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-2.5 transition hover:border-[#D4AF37]/60">
           <span className="grid h-[34px] w-[34px] place-items-center rounded-lg font-display text-sm font-black text-black" style={{ background: lg != null ? LEAGUES[lg].color : '#D4AF37' }}>{lg != null ? LEAGUES[lg].name[0] : 'L'}</span>
-          <span className="min-w-0"><span className="block text-[10px] font-bold uppercase tracking-wider text-white/50">Ліга тижня</span><span className="block truncate text-sm font-bold">{lg != null ? LEAGUES[lg].name : 'Ліга'} · {weekXp(d)} XP</span></span>
+          <span className="min-w-0"><span className="block text-[10px] font-bold uppercase tracking-wider text-white/50">{t('player.liha_tyzhnia')}</span><span className="block truncate text-sm font-bold">{lg != null ? LEAGUES[lg].name : t('player.liha')} · {weekXp(d)} XP</span></span>
         </a>
         <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-2.5">
           <span className={cx('grid h-[34px] w-[34px] place-items-center rounded-lg text-lg', st ? 'bg-gradient-to-b from-[#F5D77A] to-[#c2783f]' : 'bg-white/10')}>🔥</span>
-          <span><span className="block text-[10px] font-bold uppercase tracking-wider text-white/50">Серія</span><span className="block text-sm font-bold">{st} {st === 1 ? 'день' : 'днів'}</span></span>
+          <span><span className="block text-[10px] font-bold uppercase tracking-wider text-white/50">{t('player.seriia')}</span><span className="block text-sm font-bold">{st} {st === 1 ? t('player.den') : t('player.dniv')}</span></span>
         </div>
         <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-2.5">
           <span className="grid h-[34px] w-[34px] place-items-center rounded-lg bg-[#D4AF37]/20 font-display text-xs font-black text-[#F5D77A]">XP</span>
-          <span><span className="block text-[10px] font-bold uppercase tracking-wider text-white/50">Усього</span><span className="block text-sm font-bold tabular-nums">{xp} XP</span></span>
+          <span><span className="block text-[10px] font-bold uppercase tracking-wider text-white/50">{t('player.usoho')}</span><span className="block text-sm font-bold tabular-nums">{xp} XP</span></span>
         </div>
       </div>
     </section>
@@ -119,14 +120,14 @@ export function DailyMissions() {
   const done = ms.filter(m => missionState(d, m).claimed).length;
   const [left, setLeft] = useState('');
   useEffect(() => {
-    const f = () => { const t = new Date(); const end = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1); const ms = end.getTime() - t.getTime(); setLeft(`${Math.floor(ms / 36e5)} год ${Math.floor(ms / 6e4) % 60} хв`); };
-    f(); const t = setInterval(f, 60000); return () => clearInterval(t);
+    const f = () => { const tx = new Date(); const end = new Date(tx.getFullYear(), tx.getMonth(), tx.getDate() + 1); const ms = end.getTime() - tx.getTime(); setLeft(t('player.hod_khv', { v0: Math.floor(ms / 36e5), v1: Math.floor(ms / 6e4) % 60 })); };
+    f(); const tx = setInterval(f, 60000); return () => clearInterval(tx);
   }, []);
   return (
     <section className="rounded-3xl border border-[#D4AF37]/25 bg-[#141414] p-5 text-white">
       <div className="mb-4 flex items-end justify-between gap-3">
-        <div><p className="text-xs font-bold uppercase tracking-[.25em] text-[#D4AF37]">Щоденні місії</p><h2 className="text-2xl font-black">{done}/{ms.length} виконано</h2></div>
-        <span className="text-xs text-white/50">Оновлення через {left}</span>
+        <div><p className="text-xs font-bold uppercase tracking-[.25em] text-[#D4AF37]">{t('player.shchodenni_misii')}</p><h2 className="text-2xl font-black">{done}/{ms.length}  {t('player.vykonano')}</h2></div>
+        <span className="text-xs text-white/50">{t('player.onovlennia_cherez')} {left}</span>
       </div>
       <ul className="space-y-3">{ms.map(m => {
         const s = missionState(d, m);

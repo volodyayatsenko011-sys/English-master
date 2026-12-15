@@ -4,9 +4,10 @@
 
 import { api } from './cloud';
 import { store, addXp } from './store';
+import { t } from '../i18n';
 
 export const RANK_KINDS: [string, string][] = [
-  ['mixed', 'Змішаний'], ['grammar', 'Grammar Challenge'], ['vocabulary', 'Vocabulary Challenge'],
+  ['mixed', t('ranked.zmishanyi')], ['grammar', 'Grammar Challenge'], ['vocabulary', 'Vocabulary Challenge'],
   ['listening', 'Listening Challenge'], ['reading', 'Reading Challenge'], ['construction', 'Sentence Construction'],
   ['error', 'Error Detection'], ['translation', 'Translation Challenge'],
 ];
@@ -25,11 +26,11 @@ export const TIERS = [
   { name: 'GLOBAL', min: 2150, color: '#FFFFFF', glow: '#D4AF37' },
 ];
 export const TITLES = [
-  { pos: 1, name: 'WORLD CHAMPION', sub: 'Абсолютний чемпіон світу', color: '#F5D77A' },
+  { pos: 1, name: 'WORLD CHAMPION', sub: t('ranked.absoliutnyi_chempion_svitu'), color: '#F5D77A' },
   { pos: 2, name: 'GLOBAL LEGENDS', sub: 'World Top 2', color: '#E5E7EB' },
   { pos: 3, name: 'GLOBAL ELITE', sub: 'World Top 3', color: '#D99A5B' },
 ];
-export const tierOf = (elo: number) => { let t = 0; TIERS.forEach((x, i) => { if (elo >= x.min) t = i; }); return t; };
+export const tierOf = (elo: number) => { let tx = 0; TIERS.forEach((x, i) => { if (elo >= x.min) tx = i; }); return tx; };
 export const PVP_MIN = 1400;   // PvP відкривається з PLATINUM
 export const BOT_MAX_TIER = 3; // рейтингові боти — до PLATINUM включно
 
@@ -67,24 +68,24 @@ export interface Board {
 }
 
 const ERRORS: Record<string, string> = {
-  not_authenticated: 'Увійди в акаунт, щоб грати рейтингові матчі.',
-  pvp_locked: 'PvP відкривається з рангу PLATINUM (1400 ELO). Перемагай AI-ботів, щоб піднятися.',
-  bots_not_ranked_at_this_tier: 'З рангу DIAMOND рейтингові матчі — лише проти реальних гравців. Боти доступні в Practice.',
-  daily_bot_limit: 'Ліміт 30 рейтингових матчів з ботами на добу вичерпано. Спробуй Practice або PvP.',
-  already_in_match: 'У тебе вже є активний матч.',
-  match_not_active: 'Матч уже завершено.',
-  already_submitted: 'Відповіді вже здано.',
-  not_participant: 'Цей матч тобі недоступний.',
-  not_enough_questions: 'Банк питань ще не завантажено на сервер (supabase/ranked_questions.sql).',
-  banned: 'Доступ до рейтингових матчів обмежено.',
-  bad_name: 'Ім\'я має містити від 1 до 30 символів.',
+  not_authenticated: t('ranked.uviidy_v_akaunt_shchob'),
+  pvp_locked: t('ranked.pvp_vidkryvaietsia_z_ranhu'),
+  bots_not_ranked_at_this_tier: t('ranked.z_ranhu_diamond_reitynhovi'),
+  daily_bot_limit: t('ranked.limit_30_reitynhovykh_matchiv'),
+  already_in_match: t('ranked.u_tebe_vzhe_ie'),
+  match_not_active: t('ranked.match_uzhe_zaversheno'),
+  already_submitted: t('ranked.vidpovidi_vzhe_zdano'),
+  not_participant: t('ranked.tsei_match_tobi_nedostupnyi'),
+  not_enough_questions: t('ranked.bank_pytan_shche_ne'),
+  banned: t('ranked.dostup_do_reitynhovykh_matchiv'),
+  bad_name: t('ranked.im_ia_maie_mistyty'),
 };
 
 export function rankedError(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
   for (const [k, v] of Object.entries(ERRORS)) if (m.includes(k)) return v;
-  if (/could not find the function|PGRST202|404/i.test(m)) return 'Ranked ще не підключено на сервері: виконай supabase/ranked.sql у Supabase.';
-  return m || 'Помилка сервера.';
+  if (/could not find the function|PGRST202|404/i.test(m)) return t('ranked.ranked_shche_ne_pidkliucheno');
+  return m || t('ranked.pomylka_servera');
 }
 
 const rpc = <T,>(fn: string, args: Record<string, unknown> = {}) =>
@@ -109,7 +110,7 @@ export function awardMatchXp(correct: number, n: number, result: string | null, 
   const xp = correct * 2 + (result === 'win' ? 10 : 0);
   store.update(d => {
     addXp(d, xp, n, { ok: correct, ...(result ? { matches: 1, wins: result === 'win' ? 1 : 0 } : {}) });
-    d.history.unshift({ at: new Date().toISOString(), text: `${label}: ${correct}/${n}${result === 'win' ? ' · перемога' : result === 'draw' ? ' · нічия' : result === 'loss' ? ' · поразка' : ''}` });
+    d.history.unshift({ at: new Date().toISOString(), text: `${label}: ${correct}/${n}${result === 'win' ? t('ranked.peremoha_2') : result === 'draw' ? t('ranked.nichyia_2') : result === 'loss' ? t('ranked.porazka_2') : ''}` });
     if (d.history.length > 300) d.history.length = 300;
   });
   return xp;

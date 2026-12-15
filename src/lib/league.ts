@@ -6,13 +6,14 @@
 import { api, cloud, onPushed } from './cloud';
 import { store, today, type UserData } from './store';
 import { streak, totalXp } from './progress';
+import { t } from '../i18n';
 
 export const LEAGUES = [
-  { name: 'Бронзова', color: '#c2783f', bg: 'from-[#8a4f24] to-[#c2783f]' },
-  { name: 'Срібна', color: '#9aa7b8', bg: 'from-[#5f6b7c] to-[#b6c2d1]' },
-  { name: 'Золота', color: '#e0a72e', bg: 'from-[#a8741a] to-[#f2c14e]' },
-  { name: 'Сапфірова', color: '#3b82f6', bg: 'from-[#1e3a8a] to-[#3b82f6]' },
-  { name: 'Діамантова', color: '#22d3ee', bg: 'from-[#5b21b6] to-[#22d3ee]' },
+  { name: t('league.bronzova'), color: '#c2783f', bg: 'from-[#8a4f24] to-[#c2783f]' },
+  { name: t('league.sribna'), color: '#9aa7b8', bg: 'from-[#5f6b7c] to-[#b6c2d1]' },
+  { name: t('league.zolota'), color: '#e0a72e', bg: 'from-[#a8741a] to-[#f2c14e]' },
+  { name: t('league.sapfirova'), color: '#3b82f6', bg: 'from-[#1e3a8a] to-[#3b82f6]' },
+  { name: t('league.diamantova'), color: '#22d3ee', bg: 'from-[#5b21b6] to-[#22d3ee]' },
 ];
 export const PROMOTE = 3;   // скільки підвищується
 export const DEMOTE = 3;    // скільки знижується
@@ -45,7 +46,7 @@ export function weekXp(d: UserData): number {
 export function displayName(d: UserData, email?: string) {
   const n = d.settings.name.trim();
   if (n) return n.slice(0, 30);
-  return email ? email.split('@')[0].slice(0, 20) : 'Учень';
+  return email ? email.split('@')[0].slice(0, 20) : t('league.uchen');
 }
 
 export interface Row { user_id: string; name: string; xp: number }

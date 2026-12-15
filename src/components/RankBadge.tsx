@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { TIERS, TITLES } from '../lib/ranked';
 import { cx } from '../lib/util';
+import { t } from '../i18n';
 
 /** Палітра Black & Gold для розділів Ranked і World Ranking. */
 export const BG = { black: '#080808', gold: '#D4AF37', light: '#F5D77A', graphite: '#141414', white: '#FFFFFF' };
@@ -8,16 +9,16 @@ export const BG = { black: '#080808', gold: '#D4AF37', light: '#F5D77A', graphit
 /** Емблема рангу: щит з кількістю граней, що зростає з рангом. */
 export function TierEmblem({ tier, size = 64, title }: { tier: number; size?: number; title?: number | null }) {
   if (title) return <TitleEmblem pos={title} size={size} />;
-  const t = TIERS[Math.max(0, Math.min(8, tier))];
+  const tx = TIERS[Math.max(0, Math.min(8, tier))];
   const stars = tier >= 4 ? Math.min(3, tier - 3) : 0;
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={`Ранг ${t.name}`}>
+    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={t('rankBadge.ranh', { name: tx.name })}>
       <defs>
-        <linearGradient id={`tg${tier}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={t.color} /><stop offset="1" stopColor={t.glow} /></linearGradient>
+        <linearGradient id={`tg${tier}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={tx.color} /><stop offset="1" stopColor={tx.glow} /></linearGradient>
       </defs>
       <path d="M32 4 56 13v17c0 15-10 25-24 30C18 55 8 45 8 30V13z" fill={`url(#tg${tier})`} stroke={BG.gold} strokeWidth={tier >= 7 ? 2.5 : 1.2} />
       <path d="M32 11 50 18v12c0 11-7.5 18.8-18 22.6C21.5 48.8 14 41 14 30V18z" fill="#080808" opacity=".35" />
-      <text x="32" y="37" textAnchor="middle" fontSize="15" fontWeight="900" fill="#fff" fontFamily="Manrope, system-ui">{t.name[0]}</text>
+      <text x="32" y="37" textAnchor="middle" fontSize="15" fontWeight="900" fill="#fff" fontFamily="Manrope, system-ui">{tx.name[0]}</text>
       {Array.from({ length: stars }).map((_, i) => (
         <path key={i} transform={`translate(${32 - (stars - 1) * 7 + i * 14 - 5} 44) scale(.42)`} d="M12 0l3.7 7.5 8.3 1.2-6 5.8 1.4 8.3L12 18.9 4.6 22.8 6 14.5 0 8.7l8.3-1.2z" fill={BG.light} />
       ))}
@@ -44,8 +45,8 @@ export function TitleEmblem({ pos, size = 64 }: { pos: number; size?: number }) 
 
 export function TierName({ tier, title, className = '' }: { tier: number; title?: number | null; className?: string }) {
   if (title) return <span className={cx('font-black tracking-wide', className)} style={{ color: TITLES[title - 1].color }}>{TITLES[title - 1].name}</span>;
-  const t = TIERS[Math.max(0, Math.min(8, tier))];
-  return <span className={cx('font-black tracking-wide', className)} style={{ color: t.color }}>{t.name}</span>;
+  const tx = TIERS[Math.max(0, Math.min(8, tier))];
+  return <span className={cx('font-black tracking-wide', className)} style={{ color: tx.color }}>{tx.name}</span>;
 }
 
 /** Обгортка сторінки в стилі Black & Gold (на всю ширину, в обох темах). */

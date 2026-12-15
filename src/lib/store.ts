@@ -4,6 +4,7 @@
 // реалізацію (наприклад, ApiRepository з fetch до сервера) і передати її в createStore().
 
 import { useSyncExternalStore } from 'react';
+import { t } from '../i18n';
 
 export interface Settings {
   theme: 'system' | 'light' | 'dark';
@@ -11,6 +12,8 @@ export interface Settings {
   dailyGoal: number; // XP на день
   name: string;
   avatar?: string; // емблема аватара (components/Player AVATARS)
+  lang?: 'uk' | 'ru' | 'en'; // мова інтерфейсу і пояснень (src/i18n)
+  langAt?: string; // коли мову змінено — для розв'язання конфліктів синхронізації
 }
 
 export interface UserData {
@@ -121,9 +124,9 @@ export function recordAnswer(topic: string | undefined, ok: boolean) {
   store.update(d => {
     addXp(d, ok ? 2 : 0, 1, { ok: ok ? 1 : 0 });
     if (topic) {
-      const t = d.topics[topic] ?? { right: 0, wrong: 0 };
-      if (ok) t.right++; else t.wrong++;
-      d.topics[topic] = t;
+      const tx = d.topics[topic] ?? { right: 0, wrong: 0 };
+      if (ok) tx.right++; else tx.wrong++;
+      d.topics[topic] = tx;
     }
   });
 }
@@ -133,7 +136,7 @@ export function finishLesson(id: string, title: string, score: number, total: nu
     const prev = d.lessons[id];
     if (!prev || score >= prev.score) d.lessons[id] = { score, total, at: new Date().toISOString() };
     addXp(d, 10, 0, { lessons: 1 });
-    log(d, `Урок «${title}»: ${score}/${total}`);
+    log(d, t('store.urok', { title: title, score: score, total: total }));
   });
 }
 
@@ -191,7 +194,7 @@ export function claimMission(id: string, xp: number, title: string) {
     if (list.includes(id)) return;
     d.claims[k] = [...list, id];
     addXp(d, xp);
-    log(d, `Місія «${title}»: +${xp} XP`);
+    log(d, t('store.misiia_xp', { title: title, xp: xp }));
   });
 }
 
@@ -199,8 +202,8 @@ export function claimMission(id: string, xp: number, title: string) {
 export function unlockTrophies(ids: string[]) {
   if (!ids.length) return;
   store.update(d => {
-    const t = (d.trophies ??= {});
-    for (const id of ids) if (!t[id]) { t[id] = new Date().toISOString(); log(d, `Трофей отримано`); }
+    const tx = (d.trophies ??= {});
+    for (const id of ids) if (!tx[id]) { tx[id] = new Date().toISOString(); log(d, t('store.trofei_otrymano')); }
   });
 }
 

@@ -1,3 +1,4 @@
+import { locale } from '../i18n';
 // ===== Перевірка відповідей, озвучення, дрібні утиліти =====
 import { store } from './store';
 
@@ -83,8 +84,8 @@ export const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
 export function fmtDate(iso: string) {
   const d = new Date(iso);
-  return d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' }) + ', ' +
-    d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) + ', ' +
+    d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 
 /** Парсер компактного формату словника. */

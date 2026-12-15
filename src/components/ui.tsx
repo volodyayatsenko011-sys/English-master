@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { cx, speak, canSpeak } from '../lib/util';
+import { t } from '../i18n';
 
 export function Card({ children, className = '', onClick }: { children: ReactNode; className?: string; onClick?: () => void }) {
   const Tag = onClick ? 'button' : 'div';
@@ -31,7 +32,7 @@ export function Btn({ children, onClick, kind = 'main', className = '', disabled
 }
 
 export function Pill({ children, tone = 'violet' }: { children: ReactNode; tone?: 'violet' | 'cyan' | 'green' | 'slate' | 'amber' | 'rose' }) {
-  const t = {
+  const tx = {
     violet: 'bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-200',
     cyan: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-400/15 dark:text-[#F5D77A]',
     green: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200',
@@ -39,7 +40,7 @@ export function Pill({ children, tone = 'violet' }: { children: ReactNode; tone?
     amber: 'bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200',
     rose: 'bg-rose-100 text-rose-800 dark:bg-rose-400/15 dark:text-rose-200',
   }[tone];
-  return <span className={cx('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold', t)}>{children}</span>;
+  return <span className={cx('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold', tx)}>{children}</span>;
 }
 
 export function Bar({ value, className = '' }: { value: number; className?: string }) {
@@ -69,7 +70,7 @@ export function Say({ text, className = '', label }: { text: string; className?:
   const [on, setOn] = useState(false);
   if (!canSpeak()) return null;
   return (
-    <button type="button" aria-label={`Прослухати: ${text}`} title="Прослухати"
+    <button type="button" aria-label={t('ui.proslukhaty', { text: text })} title={t('ui.proslukhaty_2')}
       onClick={e => { e.stopPropagation(); setOn(true); speak(text, { onEnd: () => setOn(false) }); }}
       className={cx('inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full text-cyan-600 transition hover:bg-cyan-50 dark:text-cyan-300 dark:hover:bg-white/10', on && 'animate-pulse', className)}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></svg>
@@ -90,7 +91,7 @@ export function PageHead({ title, sub, children }: { title: string; sub?: string
   );
 }
 
-export function Back({ to, label = 'Назад' }: { to: string; label?: string }) {
+export function Back({ to, label = t('ui.nazad') }: { to: string; label?: string }) {
   return (
     <a href={`/${to}`} className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl pr-3 font-semibold text-violet-700 hover:underline dark:text-violet-300">
       <span aria-hidden>←</span> {label}

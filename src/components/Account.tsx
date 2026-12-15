@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useCloud, signIn, signUp, signOut, sendRecovery, setNewPassword, sync } from '../lib/cloud';
 import { Card, Btn, Pill } from './ui';
 import { cx, fmtDate } from '../lib/util';
+import { t } from '../i18n';
 
 const input = 'min-h-12 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 text-base outline-none focus:border-violet-500 dark:border-white/10 dark:bg-white/5';
 
@@ -17,7 +18,7 @@ export function AccountCard() {
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true); setNote(null);
-    try { await fn(); } catch (e) { setNote({ ok: false, text: e instanceof Error ? e.message : 'Щось пішло не так.' }); }
+    try { await fn(); } catch (e) { setNote({ ok: false, text: e instanceof Error ? e.message : t('account.shchos_pishlo_ne_tak') }); }
     finally { setBusy(false); }
   };
 
@@ -25,11 +26,11 @@ export function AccountCard() {
   if (c.recovery && c.user) {
     return (
       <Card>
-        <h2 className="text-xl font-bold">Новий пароль</h2>
-        <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">Придумай новий пароль для {c.user.email || 'свого акаунта'}.</p>
-        <form onSubmit={e => { e.preventDefault(); run(async () => { await setNewPassword(pass); setPass(''); setNote({ ok: true, text: 'Пароль змінено.' }); }); }} className="space-y-3">
-          <input className={input} type="password" autoComplete="new-password" minLength={6} required value={pass} onChange={e => setPass(e.target.value)} placeholder="Новий пароль (від 6 символів)" aria-label="Новий пароль" />
-          <Btn type="submit" disabled={busy || pass.length < 6}>Зберегти пароль</Btn>
+        <h2 className="text-xl font-bold">{t('account.novyi_parol')}</h2>
+        <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">{t('account.prydumai_novyi_parol_dlia')} {c.user.email || t('account.svoho_akaunta')}.</p>
+        <form onSubmit={e => { e.preventDefault(); run(async () => { await setNewPassword(pass); setPass(''); setNote({ ok: true, text: t('account.parol_zmineno') }); }); }} className="space-y-3">
+          <input className={input} type="password" autoComplete="new-password" minLength={6} required value={pass} onChange={e => setPass(e.target.value)} placeholder={t('account.novyi_parol_vid_6')} aria-label={t('account.novyi_parol')} />
+          <Btn type="submit" disabled={busy || pass.length < 6}>{t('account.zberehty_parol')}</Btn>
         </form>
         {note && <Note {...note} />}
       </Card>
@@ -39,24 +40,23 @@ export function AccountCard() {
   // ---- Користувач увійшов ----
   if (c.user) {
     const tone = c.status === 'ok' ? 'green' : c.status === 'error' ? 'rose' : c.status === 'offline' ? 'amber' : 'slate';
-    const label = { idle: 'Очікує', syncing: 'Синхронізація…', ok: 'Синхронізовано', error: 'Помилка', offline: 'Немає інтернету' }[c.status];
+    const label = { idle: t('account.ochikuie'), syncing: t('account.synkhronizatsiia'), ok: t('account.synkhronizovano'), error: t('account.pomylka'), offline: t('account.nemaie_internetu') }[c.status];
     return (
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-xl font-bold">Акаунт</h2>
+            <h2 className="text-xl font-bold">{t('account.akaunt')}</h2>
             <p className="truncate text-slate-600 dark:text-slate-300">{c.user.email}</p>
           </div>
           <Pill tone={tone}>{label}</Pill>
         </div>
         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-          Прогрес автоматично зберігається в хмарі й однаковий на всіх пристроях, де ти увійшов.
-          {c.lastSync && <> Остання синхронізація: {fmtDate(c.lastSync)}.</>}
+          {t('account.prohres_avtomatychno_zberihaietsia_v')}{c.lastSync && <>  {t('account.ostannia_synkhronizatsiia')} {fmtDate(c.lastSync)}.</>}
         </p>
         {c.message && <Note ok={c.status !== 'error'} text={c.message} />}
         <div className="mt-4 flex flex-wrap gap-2">
-          <Btn kind="soft" disabled={c.status === 'syncing'} onClick={() => sync()}>Синхронізувати зараз</Btn>
-          <Btn kind="ghost" onClick={() => signOut()}>Вийти</Btn>
+          <Btn kind="soft" disabled={c.status === 'syncing'} onClick={() => sync()}>{t('account.synkhronizuvaty_zaraz')}</Btn>
+          <Btn kind="ghost" onClick={() => signOut()}>{t('account.vyity')}</Btn>
         </div>
       </Card>
     );
@@ -65,13 +65,13 @@ export function AccountCard() {
   // ---- Вхід / реєстрація ----
   return (
     <Card className="border-violet-300 dark:border-violet-400/30">
-      <h2 className="text-xl font-bold">{mode === 'up' ? 'Створити акаунт' : mode === 'forgot' ? 'Відновити пароль' : 'Увійти в акаунт'}</h2>
+      <h2 className="text-xl font-bold">{mode === 'up' ? t('account.stvoryty_akaunt') : mode === 'forgot' ? t('account.vidnovyty_parol') : t('account.uviity_v_akaunt')}</h2>
       <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-        {mode === 'forgot' ? 'Надішлемо на email посилання для зміни пароля.' : 'Щоб прогрес не губився і був однаковий на телефоні й комп\'ютері. Те, що ти вже пройшов на цьому пристрої, збережеться.'}
+        {mode === 'forgot' ? t('account.nadishlemo_na_email_posylannia') : t('account.shchob_prohres_ne_hubyvsia')}
       </p>
       {mode !== 'forgot' && (
         <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-white/5" role="tablist">
-          {([['in', 'Вхід'], ['up', 'Реєстрація']] as const).map(([k, l]) => (
+          {([['in', t('account.vkhid')], ['up', t('account.reiestratsiia')]] as const).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setNote(null); }}
               className={cx('min-h-10 rounded-xl text-sm font-bold', mode === k ? 'bg-white shadow dark:bg-violet-600' : 'text-slate-500')}>{l}</button>
           ))}
@@ -82,22 +82,22 @@ export function AccountCard() {
         if (mode === 'in') run(() => signIn(email, pass));
         else if (mode === 'up') run(async () => {
           const now = await signUp(email, pass);
-          if (!now) setNote({ ok: true, text: `Ми надіслали лист на ${email}. Відкрий його і натисни посилання — після цього ти автоматично увійдеш.` });
+          if (!now) setNote({ ok: true, text: t('account.my_nadislaly_lyst_na', { email: email }) });
         });
-        else run(async () => { await sendRecovery(email); setNote({ ok: true, text: 'Лист надіслано. Відкрий посилання з нього на цьому пристрої.' }); });
+        else run(async () => { await sendRecovery(email); setNote({ ok: true, text: t('account.lyst_nadislano_vidkryi_posylannia') }); });
       }}>
         <input className={input} type="email" inputMode="email" autoComplete="email" autoCapitalize="off" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" aria-label="Email" />
         {mode !== 'forgot' && (
-          <input className={input} type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} minLength={6} required value={pass} onChange={e => setPass(e.target.value)} placeholder={mode === 'up' ? 'Пароль (від 6 символів)' : 'Пароль'} aria-label="Пароль" />
+          <input className={input} type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} minLength={6} required value={pass} onChange={e => setPass(e.target.value)} placeholder={mode === 'up' ? t('account.parol_vid_6_symvoliv') : t('account.parol')} aria-label={t('account.parol')} />
         )}
         <Btn type="submit" className="w-full" disabled={busy || !email || (mode !== 'forgot' && pass.length < 6)}>
-          {busy ? 'Зачекай…' : mode === 'in' ? 'Увійти' : mode === 'up' ? 'Створити акаунт' : 'Надіслати лист'}
+          {busy ? t('account.zachekai') : mode === 'in' ? t('account.uviity') : mode === 'up' ? t('account.stvoryty_akaunt') : t('account.nadislaty_lyst')}
         </Btn>
       </form>
       {note && <Note {...note} />}
       {c.message && !note && <Note ok text={c.message} />}
       <button className="mt-3 min-h-10 text-sm font-semibold text-violet-700 dark:text-cyan-300" onClick={() => { setMode(mode === 'forgot' ? 'in' : 'forgot'); setNote(null); }}>
-        {mode === 'forgot' ? '← Повернутися до входу' : 'Забув пароль?'}
+        {mode === 'forgot' ? t('account.povernutysia_do_vkhodu') : t('account.zabuv_parol')}
       </button>
     </Card>
   );
@@ -113,8 +113,8 @@ export function SaveProgressBanner() {
   if (!c.enabled || c.user) return null;
   return (
     <a href="/progress" className="flex items-center justify-between gap-3 rounded-3xl border border-violet-200 bg-white p-4 hover:border-violet-400 dark:border-white/10 dark:bg-[#141414]">
-      <span><b>Збережи прогрес в акаунті</b><span className="block text-sm text-slate-500 dark:text-slate-400">Щоб він не губився і був однаковий на всіх пристроях.</span></span>
-      <span className="shrink-0 font-bold text-violet-700 dark:text-cyan-300">Увійти →</span>
+      <span><b>{t('account.zberezhy_prohres_v_akaunti')}</b><span className="block text-sm text-slate-500 dark:text-slate-400">{t('account.shchob_vin_ne_hubyvsia')}</span></span>
+      <span className="shrink-0 font-bold text-violet-700 dark:text-cyan-300">{t('account.uviity_2')}</span>
     </a>
   );
 }

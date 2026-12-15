@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, cloudEnabled } from '../config';
 import { store, fresh, type UserData } from './store';
+import { t } from '../i18n';
 
 interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email: string } }
 export interface CloudState {
@@ -50,13 +51,13 @@ export async function api(path: string, init: RequestInit & { auth?: boolean } =
 function humanError(body: { msg?: string; error_description?: string; message?: string; error_code?: string; code?: string } | null, status: number) {
   const raw = (body?.msg || body?.error_description || body?.message || '').toLowerCase();
   const code = body?.error_code || body?.code || '';
-  if (code === 'invalid_credentials' || raw.includes('invalid login')) return 'Неправильний email або пароль.';
-  if (code === 'email_not_confirmed' || raw.includes('not confirmed')) return 'Підтверди email: відкрий лист від ENGLISH MASTER і натисни посилання.';
-  if (code === 'user_already_exists' || raw.includes('already registered')) return 'Такий email уже зареєстровано. Натисни «Увійти».';
-  if (code === 'weak_password' || raw.includes('password should')) return 'Пароль занадто простий: щонайменше 6 символів.';
-  if (raw.includes('rate limit') || status === 429) return 'Забагато спроб. Зачекай хвилину і спробуй ще.';
-  if (raw.includes('invalid') && raw.includes('email')) return 'Перевір правильність email.';
-  return body?.msg || body?.error_description || body?.message || `Помилка сервера (${status}).`;
+  if (code === 'invalid_credentials' || raw.includes('invalid login')) return t('cloud.nepravylnyi_email_abo_parol');
+  if (code === 'email_not_confirmed' || raw.includes('not confirmed')) return t('cloud.pidtverdy_email_vidkryi_lyst');
+  if (code === 'user_already_exists' || raw.includes('already registered')) return t('cloud.takyi_email_uzhe_zareiestrovano');
+  if (code === 'weak_password' || raw.includes('password should')) return t('cloud.parol_zanadto_prostyi_shchonaimenshe');
+  if (raw.includes('rate limit') || status === 429) return t('cloud.zabahato_sprob_zachekai_khvylynu');
+  if (raw.includes('invalid') && raw.includes('email')) return t('cloud.perevir_pravylnist_email');
+  return body?.msg || body?.error_description || body?.message || t('cloud.pomylka_servera', { status: status });
 }
 
 // ---------------- Сесія ----------------
@@ -105,7 +106,7 @@ export async function sendRecovery(email: string) {
 
 export async function setNewPassword(password: string) {
   await api('/auth/v1/user', { method: 'PUT', auth: true, body: JSON.stringify({ password }) });
-  set({ recovery: false, message: 'Пароль змінено.' });
+  set({ recovery: false, message: t('cloud.parol_zmineno') });
 }
 
 export async function signOut() {
@@ -123,6 +124,10 @@ export function merge(a: UserData, b: UserData): UserData {
   out.createdAt = a.createdAt < b.createdAt ? a.createdAt : b.createdAt;
   out.updatedAt = later(a.updatedAt, b.updatedAt);
   out.settings = { ...newer.settings };
+  // мова: перемагає та, яку змінили пізніше (незалежно від того, де новіший прогрес)
+  const la = a.settings?.langAt ?? '', lb = b.settings?.langAt ?? '';
+  const langSrc = la || lb ? (la >= lb ? a : b) : newer;
+  if (langSrc.settings?.lang) { out.settings.lang = langSrc.settings.lang; out.settings.langAt = langSrc.settings.langAt; }
 
   out.lessons = { ...b.lessons };
   for (const [k, v] of Object.entries(a.lessons)) {
@@ -155,7 +160,7 @@ export function merge(a: UserData, b: UserData): UserData {
   for (const [k, v] of Object.entries(a.done)) out.done[k] = Math.max(v, out.done[k] ?? 0);
 
   const seenT = new Set<string>();
-  out.tests = [...a.tests, ...b.tests].filter(t => { const id = t.id + t.at; if (seenT.has(id)) return false; seenT.add(id); return true; })
+  out.tests = [...a.tests, ...b.tests].filter(tx => { const id = tx.id + tx.at; if (seenT.has(id)) return false; seenT.add(id); return true; })
     .sort((x, y) => (x.at < y.at ? 1 : -1)).slice(0, 100);
   const seenH = new Set<string>();
   out.history = [...a.history, ...b.history].filter(h => { const id = h.at + h.text; if (seenH.has(id)) return false; seenH.add(id); return true; })
@@ -199,7 +204,7 @@ export async function sync() {
     notifyPushed();
   } catch (e) {
     applying = false;
-    set({ status: 'error', message: e instanceof Error ? e.message : 'Не вдалося синхронізувати.' });
+    set({ status: 'error', message: e instanceof Error ? e.message : t('cloud.ne_vdalosia_synkhronizuvaty') });
   } finally { busy = false; }
 }
 
@@ -226,13 +231,13 @@ function consumeAuthRedirect() {
   if (!h.includes('access_token=') && !h.includes('error_description=')) return;
   const p = new URLSearchParams(h);
   history.replaceState(null, '', location.pathname + location.search);
-  if (p.get('error_description')) { set({ message: 'Посилання з листа недійсне або застаріло. Спробуй ще раз.' }); return; }
+  if (p.get('error_description')) { set({ message: t('cloud.posylannia_z_lysta_nediisne') }); return; }
   saveSession({
     access_token: p.get('access_token')!, refresh_token: p.get('refresh_token') ?? '',
     expires_at: Number(p.get('expires_at')) || Math.floor(Date.now() / 1000) + Number(p.get('expires_in') || 3600),
     user: { id: '', email: '' },
   });
-  set({ recovery: p.get('type') === 'recovery', message: p.get('type') === 'signup' ? 'Email підтверджено. Ласкаво просимо!' : '' });
+  set({ recovery: p.get('type') === 'recovery', message: p.get('type') === 'signup' ? t('cloud.email_pidtverdzheno_laskavo_prosymo') : '' });
   // Дізнаємося id та email користувача
   api('/auth/v1/user', { auth: true }).then(u => { saveSession({ ...session!, user: { id: u.id, email: u.email } }); return sync(); })
     .catch(() => saveSession(null));
