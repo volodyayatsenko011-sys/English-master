@@ -15,6 +15,7 @@ export interface Settings {
 export interface UserData {
   version: 1;
   createdAt: string;
+  updatedAt?: string; // час останньої зміни (для синхронізації між пристроями)
   settings: Settings;
   lessons: Record<string, { score: number; total: number; at: string }>;
   topics: Record<string, { right: number; wrong: number }>;
@@ -77,10 +78,13 @@ function createStore(repo: ProgressRepository) {
     update(fn: (d: UserData) => void) {
       const copy: UserData = JSON.parse(JSON.stringify(data));
       fn(copy);
+      copy.updatedAt = new Date().toISOString();
       data = copy;
       emit();
     },
-    reset() { repo.clear(); data = fresh(); emit(); },
+    /** Повна заміна даних (використовується синхронізацією з хмарою). */
+    replace(next: UserData) { data = { ...fresh(), ...next }; emit(); },
+    reset() { repo.clear(); data = { ...fresh(), updatedAt: new Date().toISOString() }; emit(); },
   };
 }
 

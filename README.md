@@ -21,7 +21,7 @@
 | Reading | Тексти A0–A1 з перекладом абзаців, словничком і питаннями |
 | Writing | Письмові завдання з автоматичною перевіркою, побудова речень |
 | Тести | Тест визначення рівня (30 питань A1–C2), контрольні, іспити, пояснення кожної помилки |
-| Мій прогрес | Статистика, точність за темами, слабкі теми, вивчені слова, налаштування, скидання |
+| Мій прогрес | Акаунт і синхронізація між пристроями, статистика, точність за темами, слабкі теми, вивчені слова, налаштування |
 
 Уся статистика рахується тільки з реальних відповідей користувача.
 
@@ -42,6 +42,7 @@ english-master/
 ├── .env.example            приклад змінної SITE_URL
 ├── .nvmrc                  версія Node.js (20)
 ├── .gitignore
+├── supabase/schema.sql     таблиця прогресу і правила доступу для Supabase
 ├── public/                 статичні файли (копіюються як є)
 │   ├── favicon.svg
 │   ├── apple-touch-icon.png    іконка для iPhone
@@ -143,23 +144,33 @@ Vercel → Project → **Settings → Domains** → додай домен і н�
 
 ---
 
-## Дані та база даних
+## Акаунти і синхронізація прогресу (Supabase)
 
-Прогрес зберігається в LocalStorage браузера (ключ `english-master-v1`), тобто окремо на кожному пристрої.
+Прогрес завжди зберігається локально (LocalStorage), тож сайт працює і без інтернету.
+Якщо підключено Supabase, користувач може увійти (email + пароль), і прогрес
+синхронізується між усіма пристроями. При вході дані з пристрою й з хмари **об'єднуються**
+(найкращі результати уроків, усі тести, слова, історія), нічого не губиться.
 
-Уся робота з даними проходить через інтерфейс `ProgressRepository` у `src/lib/store.ts`:
+Код: `src/lib/cloud.ts` (вхід, реєстрація, відновлення пароля, синхронізація, злиття даних),
+`src/components/Account.tsx` (інтерфейс), `src/config.ts` (ключі). Без бібліотек — лише REST API Supabase.
 
-```ts
-export interface ProgressRepository {
-  load(): UserData | null;
-  save(data: UserData): void;
-  clear(): void;
-}
-```
+### Підключення
+1. Зареєструйся на [supabase.com](https://supabase.com) → **New project** (регіон: Central EU / Frankfurt).
+2. **SQL Editor → New query** → встав вміст `supabase/schema.sql` → **Run**.
+   Створиться таблиця `progress` з правилами доступу (RLS): кожен бачить лише свої дані.
+3. **Authentication → URL Configuration**:
+   - Site URL: `https://www.english-masters.com.ua`
+   - Redirect URLs: `https://www.english-masters.com.ua/**`
+4. **Project Settings → API**: скопіюй **Project URL** і **anon / publishable key**.
+5. На Vercel: **Settings → Environment Variables** додай
+   `VITE_SUPABASE_URL` і `VITE_SUPABASE_ANON_KEY` → **Redeploy**.
 
-Щоб підключити базу (Supabase, Firebase, власний API), напиши клас, наприклад `ApiRepository implements ProgressRepository`, і передай його в `createStore(...)` замість `LocalStorageRepository`. Формат даних описаний типом `UserData`.
+Ключ `anon` публічний за задумом Supabase; дані захищені правилами RLS.
+Без цих змінних сайт працює як раніше, лише без акаунтів.
 
----
+### Інша база даних
+Локальне сховище реалізує інтерфейс `ProgressRepository` (`src/lib/store.ts`), а синхронізація
+працює через функції `pull`/`push` у `src/lib/cloud.ts` — їх можна переписати під будь-який API.
 
 ## Як додавати матеріали
 

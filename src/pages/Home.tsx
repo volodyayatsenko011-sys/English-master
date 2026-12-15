@@ -5,6 +5,7 @@ import { courseStats, currentLevel, nextLessons, weakTopics, streak, wordStats, 
 import { Card, Btn, Bar, Ring, Pill } from '../components/ui';
 import { MODULES } from '../data/course';
 import { cx, fmtDate } from '../lib/util';
+import { SaveProgressBanner } from '../components/Account';
 
 export function Home() {
   const d = useData();
@@ -44,6 +45,8 @@ export function Home() {
           </div>
         </div>
       </section>
+
+      <SaveProgressBanner />
 
       {/* Статистика */}
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">

@@ -6,6 +6,8 @@ import { GRAMMAR } from '../data/grammar';
 import { wordById } from '../data/vocab';
 import { Card, Btn, Pill, Bar, Ring, PageHead, Empty } from '../components/ui';
 import { CalendarCard } from './Home';
+import { AccountCard } from '../components/Account';
+import { overwriteCloud } from '../lib/cloud';
 import { cx, fmtDate, pct } from '../lib/util';
 
 export function Profile() {
@@ -19,7 +21,8 @@ export function Profile() {
 
   return (
     <div className="space-y-6">
-      <PageHead title="Особистий кабінет" sub="Уся статистика рахується з твоїх реальних відповідей і зберігається на цьому пристрої." />
+      <PageHead title="Особистий кабінет" sub="Уся статистика рахується з твоїх реальних відповідей. Увійди в акаунт, щоб прогрес був однаковий на всіх пристроях." />
+      <AccountCard />
 
       <div className="grid gap-4 md:grid-cols-[auto_minmax(0,1fr)]">
         <Card className="flex items-center gap-5">
@@ -107,9 +110,9 @@ export function Profile() {
 
       <Card>
         <h2 className="text-xl font-bold">Скинути прогрес</h2>
-        <p className="mb-3 text-sm text-slate-500">Видаляє всі результати, словник і налаштування на цьому пристрої. Цю дію не можна скасувати.</p>
+        <p className="mb-3 text-sm text-slate-500">Видаляє всі результати, словник і налаштування (і в акаунті, якщо ти увійшов). Цю дію не можна скасувати.</p>
         {!confirm ? <Btn kind="soft" onClick={() => setConfirm(true)}>Скинути прогрес…</Btn> : (
-          <div className="flex flex-wrap gap-2"><Btn kind="bad" onClick={() => { store.reset(); setConfirm(false); }}>Так, видалити все</Btn><Btn kind="ghost" onClick={() => setConfirm(false)}>Скасувати</Btn></div>
+          <div className="flex flex-wrap gap-2"><Btn kind="bad" onClick={() => { store.reset(); overwriteCloud(); setConfirm(false); }}>Так, видалити все</Btn><Btn kind="ghost" onClick={() => setConfirm(false)}>Скасувати</Btn></div>
         )}
       </Card>
     </div>
