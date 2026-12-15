@@ -1,0 +1,172 @@
+import { useEffect, useState } from 'react';
+import { useData } from './lib/store';
+import { cx, stopSpeak } from './lib/util';
+import { currentRoute, interceptLinks, NAV_EVENT } from './lib/nav';
+import { pageMeta } from './lib/seo';
+import { Home } from './pages/Home';
+import { Course, LessonPage } from './pages/Course';
+import { Grammar, TopicPage } from './pages/Grammar';
+import { Dictionary } from './pages/Dictionary';
+import { Practice } from './pages/Practice';
+import { Listening, Speaking } from './pages/AudioSkills';
+import { Reading, TextPage, Writing, WritePage } from './pages/TextSkills';
+import { Tests, TestPage } from './pages/Tests';
+import { Profile } from './pages/Profile';
+
+const ICONS: Record<string, string> = {
+  home: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  course: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7',
+  grammar: 'M4 6h16M4 12h10M4 18h16M18 10l2 2-2 2',
+  dict: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h4',
+  practice: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',
+  listening: 'M4 14a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3M4 14v4a2 2 0 0 0 2 2h1v-6H4',
+  speaking: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+  reading: 'M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14',
+  writing: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  tests: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8',
+  progress: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+};
+
+export function Icon({ name, className = '' }: { name: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={cx('h-5 w-5', className)} aria-hidden>
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+export const NAV: [string, string][] = [
+  ['home', 'Головна'], ['course', 'Курс'], ['grammar', 'Граматика'], ['dict', 'Словник'], ['practice', 'Практика'],
+  ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', 'Тести'], ['progress', 'Мій прогрес'],
+];
+const MOBILE = ['home', 'course', 'grammar', 'practice'];
+const SECTION: Record<string, string> = { lesson: 'course', topic: 'grammar', text: 'reading', write: 'writing', test: 'tests' };
+
+function useRoute() {
+  const [r, setR] = useState(currentRoute);
+  useEffect(() => {
+    const f = () => { setR(currentRoute()); stopSpeak(); window.scrollTo({ top: 0 }); };
+    addEventListener(NAV_EVENT, f);
+    addEventListener('popstate', f);
+    addEventListener('hashchange', f);
+    const off = interceptLinks();
+    return () => { removeEventListener(NAV_EVENT, f); removeEventListener('popstate', f); removeEventListener('hashchange', f); off(); };
+  }, []);
+  return r;
+}
+
+function useTheme(pref: 'system' | 'light' | 'dark') {
+  const [sys, setSys] = useState(() => {
+    const v = document.documentElement.dataset.theme;
+    if (v === 'dark' || v === 'light') return v === 'dark';
+    try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch { return true; }
+  });
+  useEffect(() => {
+    try {
+      const m = matchMedia('(prefers-color-scheme: dark)');
+      const f = () => setSys(m.matches);
+      m.addEventListener('change', f);
+      return () => m.removeEventListener('change', f);
+    } catch { return undefined; }
+  }, []);
+  return pref === 'system' ? sys : pref === 'dark';
+}
+
+export function App() {
+  const route = useRoute();
+  const d = useData();
+  const dark = useTheme(d.settings.theme);
+  const [more, setMore] = useState(false);
+  const dash = route.indexOf('-');
+  const head = dash > 0 ? route.slice(0, dash) : route;
+  const arg = dash > 0 ? route.slice(dash + 1) : '';
+  const section = SECTION[head] ?? head;
+
+  useEffect(() => setMore(false), [route]);
+  useEffect(() => pageMeta(head, arg), [route]);
+
+  let page;
+  switch (head) {
+    case 'course': page = <Course />; break;
+    case 'lesson': page = <LessonPage id={arg} />; break;
+    case 'grammar': page = <Grammar />; break;
+    case 'topic': page = <TopicPage id={arg} />; break;
+    case 'dict': page = <Dictionary />; break;
+    case 'practice': page = <Practice />; break;
+    case 'listening': page = <Listening />; break;
+    case 'speaking': page = <Speaking />; break;
+    case 'reading': page = <Reading />; break;
+    case 'text': page = <TextPage id={arg} />; break;
+    case 'writing': page = <Writing />; break;
+    case 'write': page = <WritePage id={arg} />; break;
+    case 'tests': page = <Tests />; break;
+    case 'test': page = <TestPage id={arg} />; break;
+    case 'progress': page = <Profile />; break;
+    default: page = <Home />;
+  }
+
+  return (
+    <div className={cx(dark && 'dark')}>
+      <div className="min-h-dvh bg-[#f4f5ff] text-slate-900 dark:bg-[#0a0e24] dark:text-slate-100">
+        {/* Бічна панель (комп'ютер) */}
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white/80 px-4 py-6 backdrop-blur lg:flex dark:border-white/10 dark:bg-[#0d1230]/80">
+          <a href="/home" className="mb-8 flex items-center gap-2.5 px-2">
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 text-lg font-black text-white">E</span>
+            <span className="text-lg font-black tracking-tight">ENGLISH<br /><span className="text-violet-600 dark:text-cyan-300">MASTER</span></span>
+          </a>
+          <nav className="flex flex-col gap-1 overflow-y-auto" aria-label="Розділи">
+            {NAV.map(([k, label]) => (
+              <a key={k} href={`/${k}`} aria-current={section === k ? 'page' : undefined}
+                className={cx('flex min-h-11 items-center gap-3 rounded-2xl px-3 font-semibold transition',
+                  section === k ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5')}>
+                <Icon name={k === 'progress' ? 'progress' : k} /> {label}
+              </a>
+            ))}
+          </nav>
+        </aside>
+
+        {/* Верхня панель (телефон) */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur lg:hidden dark:border-white/10 dark:bg-[#0d1230]/85" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+          <a href="/home" className="flex items-center gap-2 font-black tracking-tight">
+            <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-white">E</span>
+            ENGLISH <span className="text-violet-600 dark:text-cyan-300">MASTER</span>
+          </a>
+          <a href="/progress" className="grid h-11 w-11 place-items-center rounded-full text-slate-600 dark:text-slate-300" aria-label="Мій прогрес"><Icon name="progress" /></a>
+        </header>
+
+        <main className="pb-32 pt-6 lg:pb-16 lg:pl-64 lg:pt-10">
+          <div key={route} className="fade mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">{page}</div>
+        </main>
+
+        {/* Нижня навігація (телефон) */}
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/90 backdrop-blur lg:hidden dark:border-white/10 dark:bg-[#0d1230]/90" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Основна навігація">
+          <div className="grid grid-cols-5">
+            {MOBILE.map(k => (
+              <a key={k} href={`/${k}`} className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', section === k ? 'text-violet-600 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400')}>
+                <Icon name={k} className="h-6 w-6" />{NAV.find(n => n[0] === k)![1]}
+              </a>
+            ))}
+            <button onClick={() => setMore(m => !m)} aria-expanded={more}
+              className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', more || !MOBILE.includes(section) ? 'text-violet-600 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400')}>
+              <Icon name="more" className="h-6 w-6" />Ще
+            </button>
+          </div>
+        </nav>
+        {more && (
+          <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setMore(false)}>
+            <div className="absolute inset-x-3 rounded-3xl bg-white p-3 shadow-2xl dark:bg-[#161c40]" style={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }} onClick={e => e.stopPropagation()}>
+              <div className="grid grid-cols-3 gap-2">
+                {NAV.filter(([k]) => !MOBILE.includes(k)).map(([k, label]) => (
+                  <a key={k} href={`/${k}`} className={cx('flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl text-xs font-semibold', section === k ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-white/5')}>
+                    <Icon name={k} className="h-6 w-6" />{label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
