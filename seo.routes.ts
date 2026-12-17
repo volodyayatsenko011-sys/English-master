@@ -8,7 +8,7 @@ export function siteRoutes(): { path: string; priority: number; freq: string }[]
   const r = (path: string, priority: number, freq = 'weekly') => ({ path, priority, freq });
   return [
     r('/', 1.0, 'daily'),
-    ...['course', 'grammar', 'dict', 'practice', 'listening', 'speaking', 'reading', 'writing', 'tests', 'league', 'ranked', 'world'].map(s => r(`/${s}`, 0.9)),
+    ...['course', 'grammar', 'verbs', 'dict', 'practice', 'listening', 'speaking', 'reading', 'writing', 'tests', 'league', 'ranked', 'world'].map(s => r(`/${s}`, 0.9)),
     r('/test-placement', 0.9),
     ...LESSONS.map(l => r(`/lesson-${l.id}`, 0.8)),
     ...GRAMMAR.map(t => r(`/topic-${t.id}`, 0.8)),

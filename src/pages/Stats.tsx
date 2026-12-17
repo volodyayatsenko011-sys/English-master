@@ -7,6 +7,8 @@ import { READING, DIALOGUES, WRITING, SITUATIONS } from '../data/skills';
 import { WORDS } from '../data/vocab';
 import { useRankedMe } from '../components/Player';
 import { kindLabel, RANK_KINDS, winRate } from '../lib/ranked';
+import { masteredCount } from '../lib/verbs';
+import { VERBS } from '../data/verbs';
 import { cx } from '../lib/util';
 import { t, locale } from '../i18n';
 
@@ -38,6 +40,7 @@ export function Stats() {
     ['Speaking', SITUATIONS.filter(tx => d.done[tx.id] != null).length, SITUATIONS.length],
     ['Writing', WRITING.filter(tx => d.done[tx.id] != null).length, WRITING.length],
     [t('stats.hramatyka'), GRAMMAR.filter(tx => (d.done[`g-${tx.id}`] ?? 0) >= 70).length, GRAMMAR.length],
+    [t('stats.verbs'), masteredCount(d), VERBS.length],
     [t('stats.slova'), learned, WORDS.length],
   ];
 

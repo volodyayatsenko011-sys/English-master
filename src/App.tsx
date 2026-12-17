@@ -15,6 +15,8 @@ import { Profile } from './pages/Profile';
 import { League } from './pages/League';
 import { Ranked } from './pages/Ranked';
 import { World } from './pages/World';
+import { Verbs } from './pages/Verbs';
+import { Search } from './pages/Search';
 import { Trophies } from './pages/Trophies';
 import { Stats } from './pages/Stats';
 import { GameFx } from './components/GameFx';
@@ -28,6 +30,8 @@ const ICONS: Record<string, string> = {
   home: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   course: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7',
   grammar: 'M4 6h16M4 12h10M4 18h16M18 10l2 2-2 2',
+  verbs: 'M4 7h4l3 10 3-10h6M6 17h12',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
   dict: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h4',
   practice: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',
   listening: 'M4 14a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3M4 14v4a2 2 0 0 0 2 2h1v-6H4',
@@ -55,7 +59,7 @@ export function Icon({ name, className = '' }: { name: string; className?: strin
 /** Навігація, згрупована як у ігровому лаунчері. */
 export const NAV_GROUPS: { title: string; items: [string, string][] }[] = [
   { title: t('app.hraty'), items: [['home', t('app.lobi')], ['ranked', t('app.ranked_arena')], ['world', 'World Ranking'], ['league', t('app.lihy')]] },
-  { title: t('app.navchannia'), items: [['course', t('app.kampaniia')], ['grammar', t('app.derevo_hramatyky')], ['dict', t('app.kolektsiia_sliv')], ['practice', t('app.trenuvannia')], ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', t('app.vyprobuvannia')]] },
+  { title: t('app.navchannia'), items: [['course', t('app.kampaniia')], ['search', t('nav.search')], ['grammar', t('app.derevo_hramatyky')], ['verbs', t('nav.verbs')], ['dict', t('app.kolektsiia_sliv')], ['practice', t('app.trenuvannia')], ['listening', 'Listening'], ['speaking', 'Speaking'], ['reading', 'Reading'], ['writing', 'Writing'], ['tests', t('app.vyprobuvannia')]] },
   { title: t('app.hravets'), items: [['progress', t('app.profil')], ['trophies', t('app.trofei')], ['stats', t('app.statystyka')]] },
 ];
 export const NAV: [string, string][] = NAV_GROUPS.flatMap(g => g.items);
@@ -93,6 +97,8 @@ export function App() {
     case 'course': page = <Course />; break;
     case 'lesson': page = <LessonPage id={arg} />; break;
     case 'grammar': page = <Grammar />; break;
+    case 'verbs': page = <Verbs />; break;
+    case 'search': page = <Search />; break;
     case 'topic': page = <TopicPage id={arg} />; break;
     case 'dict': page = <Dictionary />; break;
     case 'practice': page = <Practice />; break;

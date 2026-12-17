@@ -34,8 +34,8 @@ export interface UserData {
 }
 
 /** Статистика дня (поля, крім xp/ex, додано для щоденних місій; старі дані сумісні). */
-export interface Day { xp: number; ex: number; ok?: number; lessons?: number; reviews?: number; sets?: number; tests?: number; matches?: number; wins?: number }
-export type DayCounter = 'ok' | 'lessons' | 'reviews' | 'sets' | 'tests' | 'matches' | 'wins';
+export interface Day { xp: number; ex: number; ok?: number; lessons?: number; reviews?: number; sets?: number; tests?: number; matches?: number; wins?: number; verbs?: number }
+export type DayCounter = 'ok' | 'lessons' | 'reviews' | 'sets' | 'tests' | 'matches' | 'wins' | 'verbs';
 
 export interface ProgressRepository {
   load(): UserData | null;
@@ -122,7 +122,7 @@ export function addXp(d: UserData, xp: number, ex = 0, counters: Partial<Record<
 /** Відповідь на вправу: XP + статистика теми (для «слабких тем»). */
 export function recordAnswer(topic: string | undefined, ok: boolean) {
   store.update(d => {
-    addXp(d, ok ? 2 : 0, 1, { ok: ok ? 1 : 0 });
+    addXp(d, ok ? 2 : 0, 1, { ok: ok ? 1 : 0, ...(topic?.startsWith('verb:') ? { verbs: 1 } : {}) });
     if (topic) {
       const tx = d.topics[topic] ?? { right: 0, wrong: 0 };
       if (ok) tx.right++; else tx.wrong++;

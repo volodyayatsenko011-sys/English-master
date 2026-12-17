@@ -6,6 +6,7 @@ import { LESSONS } from '../data/course';
 import { GRAMMAR } from '../data/grammar';
 import { streak, totalXp, lessonPassed } from './progress';
 import { t } from '../i18n';
+import { masteredCount } from './verbs';
 
 // ---------------- Рівень гравця ----------------
 /** XP, потрібний для переходу з рівня L на L+1: 100, 150, 200, … */
@@ -32,6 +33,7 @@ const POOL: Mission[] = [
   { id: 'goal', title: t('game.denna_norma'), desc: t('game.vykonai_shchodennu_tsil_xp'), goal: 1, xp: 15, value: (d, u) => (d.xp >= u.settings.dailyGoal ? 1 : 0) },
   { id: 'ranked', title: t('game.arena'), desc: t('game.zihrai_1_reitynhovyi_match'), goal: 1, xp: 30, value: d => d.matches ?? 0 },
   { id: 'sets', title: t('game.trenuvannia_navychok'), desc: t('game.zavershy_2_nabory_vprav'), goal: 2, xp: 20, value: d => d.sets ?? 0 },
+  { id: 'verbs', title: t('game.mission_verbs'), desc: t('game.mission_verbs_desc'), goal: 10, xp: 20, value: d => d.verbs ?? 0 },
   { id: 'xp100', title: t('game.marafon'), desc: t('game.nabery_100_xp_za'), goal: 100, xp: 30, value: d => d.xp },
 ];
 
@@ -92,6 +94,8 @@ export const TROPHIES: Trophy[] = [
   { id: 'perfect', title: t('game.bezdohanno'), desc: t('game.sklady_test_bez_zhodnoi'), rarity: 'rare', icon: '✓', progress: u => [u.tests.some(tx => tx.total > 0 && tx.score === tx.total) ? 1 : 0, 1] },
   { id: 'placement', title: t('game.rozvidka'), desc: t('game.proidy_test_vyznachennia_rivnia'), rarity: 'common', icon: '?', progress: u => [u.placement ? 1 : 0, 1] },
   { id: 'skill-tree', title: t('game.derevo_navychok'), desc: t('game.proidy_vpravy_vsikh_tem'), rarity: 'epic', icon: '⌘', progress: u => [GRAMMAR.filter(tx => (u.done[`g-${tx.id}`] ?? 0) >= 70).length, GRAMMAR.length] },
+  { id: 'verbs-25', title: t('game.trophy_verbs25'), desc: t('game.trophy_verbs25_desc'), rarity: 'rare', icon: 'V', progress: u => [masteredCount(u), 25] },
+  { id: 'verbs-100', title: t('game.trophy_verbs100'), desc: t('game.trophy_verbs100_desc'), rarity: 'epic', icon: 'V★', progress: u => [masteredCount(u), 100] },
   { id: 'arena-1', title: t('game.persha_peremoha'), desc: t('game.vyhrai_reitynhovyi_match'), rarity: 'rare', icon: '⚔', progress: u => [sum(u, 'wins'), 1] },
   { id: 'arena-25', title: t('game.hladiator'), desc: t('game.vyhrai_25_reitynhovykh_matchiv'), rarity: 'epic', icon: '⚔', progress: u => [sum(u, 'wins'), 25] },
   { id: 'missions-10', title: t('game.myslyvets_za_misiiamy'), desc: t('game.vykonai_10_shchodennykh_misii'), rarity: 'rare', icon: '!', progress: u => [claimsTotal(u), 10] },

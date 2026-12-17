@@ -11,6 +11,8 @@ const SECTIONS: Record<string, [string, string]> = {
   home: [t('seo.anhliiska_vid_nulia_do'), DEFAULT_DESC],
   course: [t('seo.povnyi_kurs_anhliiskoi_a0'), t('seo.poslidovni_uroky_anhliiskoi_vid')],
   grammar: [t('seo.akademiia_hramatyky_anhliiskoi'), t('seo.usia_hramatyka_anhliiskoi_ukrainskoiu')],
+  verbs: [t('seo.verbs_title'), t('seo.verbs_desc')],
+  search: [t('seo.search_title'), t('seo.search_desc')],
   dict: [t('seo.anhliiskyi_slovnyk_z_vymovoiu'), t('seo.tematychnyi_slovnyk_anhliiskoi_z')],
   practice: [t('seo.vpravy_z_anhliiskoi_onlain'), t('seo.pereklad_rechen_skladannia_rechen')],
   listening: [t('seo.audiiuvannia_anhliiskoiu_listening'), t('seo.dialohy_anhliiskoiu_z_tekstom')],
