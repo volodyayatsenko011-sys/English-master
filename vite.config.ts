@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { sitemapXml, robotsTxt } from './seo.routes';
 import { prerender } from './scripts/prerender';
+import { validateVocab, validateGrammar } from './src/content/validate';
 
 /**
  * Адреса сайту для canonical, Open Graph, sitemap.xml і robots.txt.
@@ -22,6 +23,13 @@ function seo(): Plugin {
     // Перед кожною збіркою оновлює public/sitemap.xml і public/robots.txt
     // під актуальний домен і список сторінок; Vite копіює їх у dist.
     buildStart() {
+      // Content quality gate: invalid educational content must never reach learners.
+      const v = validateVocab();
+      const gi = validateGrammar();
+      for (const i of [...v.issues, ...gi]) console.warn(`[content] ${i.level} ${i.where}: ${i.msg}`);
+      const errors = [...v.issues, ...gi].filter(i => i.level === 'error').length;
+      if (errors) throw new Error(`[content] ${errors} content error(s) — see the list above`);
+      console.log(`[content] OK: ${v.count} vocabulary entries, grammar topics valid`);
       const today = new Date().toISOString().slice(0, 10);
       const pub = path.resolve(process.cwd(), 'public');
       fs.writeFileSync(path.join(pub, 'sitemap.xml'), sitemapXml(SITE_URL, today));

@@ -70,10 +70,13 @@ export const NAV: [string, string][] = NAV_GROUPS.flatMap(g => g.items);
 const MOBILE: [string, string][] = [['home', t('app.lobi')], ['course', t('app.kampaniia')], ['ranked', t('app.arena')], ['progress', t('app.profil')]];
 const SECTION: Record<string, string> = { lesson: 'course', topic: 'grammar', text: 'reading', write: 'writing', test: 'tests' };
 
+/** Маршрут + рядок запиту на момент переходу (зміни через replaceState — набір у полі пошуку — не перемонтовують сторінку). */
+let navSearch = typeof location === 'undefined' ? '' : location.search;
 function useRoute() {
   const [r, setR] = useState(currentRoute);
+  const [, setS] = useState(navSearch);
   useEffect(() => {
-    const f = () => { setR(currentRoute()); stopSpeak(); window.scrollTo({ top: 0 }); };
+    const f = () => { navSearch = location.search; setS(navSearch); setR(currentRoute()); stopSpeak(); window.scrollTo({ top: 0 }); };
     addEventListener(NAV_EVENT, f);
     addEventListener('popstate', f);
     addEventListener('hashchange', f);
@@ -180,7 +183,7 @@ export function App() {
         </header>
 
         <main className="pb-32 pt-5 lg:pb-16 lg:pl-64 lg:pt-8">
-          <div key={route} className="fade mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">{page}</div>
+          <div key={route + navSearch} className="fade mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">{page}</div>
         </main>
 
         {/* Нижня навігація (телефон) */}

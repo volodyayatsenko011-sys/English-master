@@ -7,8 +7,21 @@ import { t } from '../i18n';
 
 interface Toast { id: number; kind: 'trophy' | 'mission'; title: string; sub: string; color: string; icon: string }
 
+/** Поки йде набір вправ (Runner), вікно нового рівня чекає — щоб не перекривати кнопки відповіді. */
+const focus = { n: 0, subs: new Set<() => void>() };
+const ping = () => focus.subs.forEach(f => f());
+export function useExerciseFocus(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    focus.n++; ping();
+    return () => { focus.n--; ping(); };
+  }, [active]);
+}
+
 /** Глобальні ігрові ефекти: +XP, новий рівень, трофеї, виконані місії. */
 export function GameFx() {
+  const [, rerender] = useState(0);
+  useEffect(() => { const f = () => rerender(x => x + 1); focus.subs.add(f); return () => { focus.subs.delete(f); }; }, []);
   const d = useData();
   const xp = totalXp(d);
   const lvl = levelInfo(xp).level;
@@ -64,8 +77,8 @@ export function GameFx() {
           </div>
         ))}
       </div>
-      {/* під час уроку-гри вікно рівня відкладається, щоб не заважати відповідати */}
-      {levelUp && !location.pathname.startsWith('/play-') && (
+      {/* під час уроку-гри або набору вправ вікно рівня відкладається, щоб не заважати відповідати */}
+      {levelUp && !location.pathname.startsWith('/play-') && focus.n === 0 && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-black/80 p-6 backdrop-blur-sm" onClick={() => setLevelUp(null)} role="dialog" aria-label={t('gameFx.novyi_riven')}>
           <div className="fx-levelup relative w-full max-w-sm rounded-[2rem] border border-[#D4AF37] bg-gradient-to-b from-[#231a06] to-[#080808] p-8 text-center text-white shadow-[0_0_80px_-10px_rgba(212,175,55,.8)]">
             <div className="fx-rays pointer-events-none absolute inset-0 rounded-[2rem]" />

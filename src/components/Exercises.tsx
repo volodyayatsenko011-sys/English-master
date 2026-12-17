@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Exercise } from '../types';
 import { norm, same, shuffle, cx } from '../lib/util';
 import { recordAnswer } from '../lib/store';
+import { useExerciseFocus } from './GameFx';
 import { Btn, Bar, Say } from './ui';
 import { t } from '../i18n';
 
@@ -140,6 +141,7 @@ export function Runner({ items, onFinish, timed, exam, onExit, finishLabel = t('
   const [left, setLeft] = useState(timed ?? 0);
   const [over, setOver] = useState(false);
   const finished = useRef(false);
+  useExerciseFocus(!over);
 
   const finish = (res: Result[]) => {
     if (finished.current) return;

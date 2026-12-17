@@ -17,9 +17,10 @@ export function currentRoute(): string {
 
 export const NAV_EVENT = 'em:navigate';
 
-export function go(route: string) {
-  const url = href(route);
-  if (url !== location.pathname) history.pushState(null, '', url);
+/** Перехід усередині застосунку. search (напр. "?w=travel.luggage") зберігається — посилання на конкретне слово чи фільтр працюють. */
+export function go(route: string, search = '') {
+  const url = href(route) + search;
+  if (url !== location.pathname + location.search) history.pushState(null, '', url);
   dispatchEvent(new Event(NAV_EVENT));
 }
 
@@ -32,7 +33,7 @@ export function interceptLinks() {
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return;
     e.preventDefault();
-    go(url.pathname.replace(/^\/+|\/+$/g, '') || 'home');
+    go(url.pathname.replace(/^\/+|\/+$/g, '') || 'home', url.search);
   };
   document.addEventListener('click', onClick);
   return () => document.removeEventListener('click', onClick);

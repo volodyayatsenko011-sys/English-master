@@ -1,14 +1,26 @@
 import type { GrammarTopic, PlannedTopic, Level } from '../types';
 import { GRAMMAR_A0 } from './grammar-a0';
 import { GRAMMAR_A1 } from './grammar-a1';
+import { GRAMMAR_A2 } from '../content/grammar/a2';
 
-export const GRAMMAR: GrammarTopic[] = [...GRAMMAR_A0, ...GRAMMAR_A1];
+export const GRAMMAR: GrammarTopic[] = [...GRAMMAR_A0, ...GRAMMAR_A1, ...GRAMMAR_A2];
+
+/** Зв'язки між темами (для тем, де вони не записані в самій темі). Перевіряються валідатором змісту. */
+const RELATED: Record<string, string[]> = {
+  'to-be': ['pronouns', 'questions', 'there-is'], pronouns: ['to-be', 'possessive', 'demonstratives'], articles: ['countable', 'plurals', 'adjectives'],
+  plurals: ['countable', 'articles'], demonstratives: ['pronouns', 'plurals'], imperative: ['modals-obligation'],
+  'present-simple': ['present-continuous', 'questions', 'past-simple'], 'present-continuous': ['present-simple', 'past-continuous', 'future-simple'],
+  'have-got': ['present-simple', 'possessive'], 'there-is': ['to-be', 'countable', 'prepositions'], can: ['modals-obligation', 'questions'],
+  prepositions: ['there-is'], countable: ['articles', 'plurals', 'there-is'], 'past-simple': ['past-continuous', 'present-perfect', 'questions'],
+  questions: ['present-simple', 'past-simple', 'to-be'], 'going-to': ['future-simple', 'present-continuous'], possessive: ['pronouns', 'have-got'],
+};
+for (const g of GRAMMAR) if (!g.related && RELATED[g.id]) g.related = RELATED[g.id];
 export const topicById = (id: string) => GRAMMAR.find(t => t.id === id);
 
 const P = (id: string, title: string, level: Level, group: string): PlannedTopic => ({ id, title, level, group });
 
 /** Повний каталог Академії граматики. Теми зі списку нижче з'являться в наступних етапах. */
-export const PLANNED: PlannedTopic[] = [
+export const PLANNED_ALL: PlannedTopic[] = [
   P('past-continuous', 'Past Continuous', 'A2', 'Часи'),
   P('present-perfect', 'Present Perfect', 'A2', 'Часи'),
   P('future-simple', 'Future Simple (will)', 'A2', 'Часи'),
@@ -50,3 +62,6 @@ export const PLANNED: PlannedTopic[] = [
 ];
 
 export const GROUPS = ['Дієслова', 'Часи', 'Займенники', 'Артиклі та іменники', 'Прикметники та прислівники', 'Прийменники', 'Модальні дієслова', 'Умовні речення', 'Passive та Reported Speech', 'Типи речень', 'Словотвір'];
+
+/** Лише ще не написані теми (написані автоматично зникають з плану — порожніх сторінок немає). */
+export const PLANNED: PlannedTopic[] = PLANNED_ALL.filter(p => !GRAMMAR.some(g => g.id === p.id));

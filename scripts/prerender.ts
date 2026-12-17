@@ -13,6 +13,7 @@ import { GRAMMAR, topicById } from '../src/data/grammar';
 import { READING, WRITING } from '../src/data/skills';
 import { WORDS } from '../src/data/vocab';
 import { VERBS } from '../src/data/verbs';
+import { ENTRIES, VOCAB_CATEGORIES } from '../src/content/vocab';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const paras = (s: string) => s.split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
@@ -44,7 +45,8 @@ function body({ head, arg }: RouteInfo, h1: string, desc: string): string {
   } else if (head === 'verbs') {
     main = `<table><thead><tr><th>V1</th><th>V2</th><th>V3</th><th>Переклад</th></tr></thead><tbody>${VERBS.map(v => `<tr><td>${esc(v.base)}</td><td>${esc(v.past)}</td><td>${esc(v.pp)}</td><td>${esc(v.mean.uk)}</td></tr>`).join('')}</tbody></table>`;
   } else if (head === 'dict') {
-    main = `<ul>${WORDS.map(w => `<li><span lang="en">${esc(w.en)}</span> [${esc(w.ipa)}] — ${esc(w.uk)}</li>`).join('')}</ul>`;
+    main = `<ul>${WORDS.map(w => `<li><span lang="en">${esc(w.en)}</span> [${esc(w.ipa)}] — ${esc(w.uk)}</li>`).join('')}</ul>` +
+      VOCAB_CATEGORIES.map(c => `<h2>${esc(c.title.uk)}</h2><ul>${ENTRIES.filter(e => e.cat === c.id).map(e => `<li><span lang="en">${esc(e.en)}</span> [${esc(e.ipa)}] — ${esc(e.uk)} (${e.level})</li>`).join('')}</ul>`).join('');
   } else if (head === 'reading') {
     main = `<ul>${READING.map(r => link(`/text-${r.id}`, `${r.level} · ${r.title}`)).join('')}</ul>`;
   } else if (head === 'writing') {

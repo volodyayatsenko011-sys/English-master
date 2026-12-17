@@ -17,14 +17,19 @@ function mastery(done: number | undefined, acc: number | null) {
   if (v >= 0 || acc != null) return 1;
   return 0;
 }
+const fold = (s: string) => s.toLowerCase().replace(/[’'ʼ`]/g, '').replace(/ё/g, 'е');
+const HAY = new Map(GRAMMAR.map(g => [g.id, fold([g.title, g.summary, g.group, g.simple, ...g.rules, ...g.formulas.map(f => `${f.label} ${f.f}`), ...g.examples.map(e => `${e.en} ${e.uk}`), ...g.mistakes.map(m => `${m.wrong} ${m.right}`)].join(' '))]));
 const M_LABEL = [t('grammar.ne_vidkryto'), t('grammar.rozpochato'), t('grammar.opanovano'), t('grammar.maisternist')];
 
 export function Grammar() {
   const d = useData();
   const [q, setQ] = useState('');
   const [lvl, setLvl] = useState<string>('all');
-  const match = (title: string, level: string) =>
-    (lvl === 'all' || level === lvl) && title.toLowerCase().includes(q.toLowerCase());
+  // Пошук по всьому змісту теми: назва, опис, група, правила, формули, приклади, типові помилки
+  const terms = fold(q).split(/\s+/).filter(Boolean);
+  const hay = (id: string) => HAY.get(id) ?? '';
+  const match = (title: string, level: string, id?: string) =>
+    (lvl === 'all' || level === lvl) && terms.every(x => fold(title).includes(x) || (!!id && hay(id).includes(x)));
   const mastered = GRAMMAR.filter(tx => mastery(d.done[`g-${tx.id}`], topicAccuracy(d, tx.id)) >= 2).length;
 
   return (
@@ -41,16 +46,17 @@ export function Grammar() {
       </section>
 
       <div className="mb-5 flex flex-wrap gap-3">
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('grammar.poshuk_navychky')} aria-label={t('grammar.poshuk_temy')}
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('grammar.search_ph')} type="search" aria-label={t('grammar.poshuk_temy')}
           className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#141414] px-4 text-base outline-none focus:border-[#D4AF37]" />
         <select value={lvl} onChange={e => setLvl(e.target.value)} aria-label={t('grammar.riven')} className="min-h-11 rounded-xl border border-white/10 bg-[#141414] px-3 text-base">
           <option value="all">{t('grammar.usi_rivni')}</option>{LEVELS.map(l => <option key={l}>{l}</option>)}
         </select>
       </div>
 
+      {terms.length > 0 && !GRAMMAR.some(tx => match(tx.title, tx.level, tx.id)) && <Empty title={t('grammar.no_results')} text={t('grammar.no_results_hint')} />}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {GROUPS.map(g => {
-          const ready = GRAMMAR.filter(tx => tx.group === g && match(tx.title, tx.level));
+          const ready = GRAMMAR.filter(tx => tx.group === g && match(tx.title, tx.level, tx.id));
           const plan = PLANNED.filter(tx => tx.group === g && match(tx.title, tx.level));
           if (!ready.length && !plan.length) return null;
           const got = ready.filter(tx => mastery(d.done[`g-${tx.id}`], topicAccuracy(d, tx.id)) >= 2).length;
@@ -108,7 +114,7 @@ export function TopicPage({ id }: { id: string }) {
   if (!tx) return <Empty title={t('grammar.temu_ne_znaideno')} text={t('grammar.mozhlyvo_vona_shche_v')} action={<a href="/grammar"><Btn>{t('grammar.do_akademii')}</Btn></a>} />;
   const all = [...GRAMMAR];
   const i = all.indexOf(tx);
-  const sections: [string, string][] = [['explain', t('grammar.poiasnennia')], ['simple', t('grammar.prostymy_slovamy')], ['formulas', t('grammar.formuly')], ['forms', t('grammar.formy')], ['examples', t('grammar.pryklady')], ['rules', t('grammar.pravyla')], ['exceptions', t('grammar.vyniatky')], ['mistakes', t('grammar.pomylky')], ...(tx.compare ? [['compare', t('grammar.porivniannia')] as [string, string]] : [])];
+  const sections: [string, string][] = [['explain', t('grammar.poiasnennia')], ['simple', t('grammar.prostymy_slovamy')], ['formulas', t('grammar.formuly')], ['forms', t('grammar.formy')], ['examples', t('grammar.pryklady')], ['rules', t('grammar.pravyla')], ['exceptions', t('grammar.vyniatky')], ['mistakes', t('grammar.pomylky')], ...(tx.compare ? [['compare', t('grammar.porivniannia')] as [string, string]] : []), ...(tx.related?.length ? [['related', t('grammar.related')] as [string, string]] : [])];
 
   return (
     <div>
@@ -176,6 +182,14 @@ export function TopicPage({ id }: { id: string }) {
                     ))}</tbody>
                   </table></div>
                 )}
+              </Card>
+            )}
+            {(tx.related ?? []).length > 0 && (
+              <Card>
+                <h2 id="s-related" className="mb-3 text-xl font-bold">{t('grammar.related')}</h2>
+                <div className="flex flex-wrap gap-2">{tx.related!.map(r => topicById(r)).filter(Boolean).map(r => (
+                  <a key={r!.id} href={`/topic-${r!.id}`} className="min-h-11 rounded-2xl border border-[#D4AF37]/40 px-3 py-2 text-sm font-semibold text-[#F5D77A] hover:bg-[#D4AF37]/10"><span className="mr-1.5 text-[10px] font-black">{r!.level}</span>{r!.title}</a>
+                ))}</div>
               </Card>
             )}
             <div className="flex flex-wrap gap-3">

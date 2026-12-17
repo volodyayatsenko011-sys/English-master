@@ -165,6 +165,12 @@ export function merge(a: UserData, b: UserData): UserData {
   for (const [k, v] of Object.entries(a.words)) {
     const o = out.words[k];
     if (!o || v.box > o.box || (v.box === o.box && v.due > o.due)) out.words[k] = v;
+    const w = out.words[k], miss = Math.max(v.miss ?? 0, o?.miss ?? 0), learned = [v.learned, o?.learned].filter(Boolean).sort()[0];
+    if (miss || learned) out.words[k] = { ...w, ...(miss ? { miss } : {}), ...(learned ? { learned } : {}) };
+  }
+  if (a.vfav || b.vfav) {
+    out.vfav = { ...(b.vfav ?? {}) };
+    for (const [k, v] of Object.entries(a.vfav ?? {})) if (!out.vfav[k] || v.at > out.vfav[k].at) out.vfav[k] = v;
   }
   out.done = { ...b.done };
   for (const [k, v] of Object.entries(a.done)) out.done[k] = Math.max(v, out.done[k] ?? 0);

@@ -32,6 +32,7 @@ export interface GrammarTopic {
   mistakes: Mistake[];
   compare?: { title: string; text: string; rows?: [string, string, string][] };
   ex: Exercise[];
+  related?: string[];       // id пов'язаних тем (Grammar Encyclopedia)
 }
 
 /** Тема каталогу, яку ще не написано (показується як план). */

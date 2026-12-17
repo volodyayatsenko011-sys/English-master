@@ -25,7 +25,8 @@ export interface UserData {
   lessons: Record<string, { score: number; total: number; at: string }>;
   topics: Record<string, { right: number; wrong: number }>;
   tests: { id: string; title: string; score: number; total: number; at: string; level?: string }[];
-  words: Record<string, { added: string; box: number; due: string }>;
+  words: Record<string, WordState>;
+  vfav?: Record<string, { on: boolean; at: string }>; // обрані слова (останній запис перемагає при синхронізації)
   days: Record<string, Day>;
   trophies?: Record<string, string>;   // id трофея → дата отримання
   claims?: Record<string, string[]>;   // дата → отримані нагороди щоденних місій
@@ -36,6 +37,9 @@ export interface UserData {
   placement?: { level: string; at: string };
   done: Record<string, number>; // reading / listening / writing / grammar-практика: id -> найкращий %
 }
+
+/** Слово в особистому словнику: Лейтнер (box/due) + помилки й дата, коли слово стало вивченим. */
+export interface WordState { added: string; box: number; due: string; miss?: number; learned?: string }
 
 /** Стан ігрового шляху (src/game). */
 export interface GameState {
@@ -187,6 +191,8 @@ export function reviewWord(id: string, ok: boolean) {
     const w = d.words[id];
     if (!w) return;
     w.box = ok ? Math.min(w.box + 1, BOX_DAYS.length - 1) : 0;
+    if (!ok) w.miss = (w.miss ?? 0) + 1;
+    if (ok && isLearned(w.box) && !w.learned) w.learned = today();
     const due = new Date();
     due.setDate(due.getDate() + BOX_DAYS[w.box]);
     w.due = today(due);
@@ -196,6 +202,15 @@ export function reviewWord(id: string, ok: boolean) {
 
 /** Слово вважається вивченим, коли воно в 3-й коробці або вище (пройшло ≥3 успішні повторення). */
 export const isLearned = (box: number) => box >= 3;
+
+/** Обране слово: перемикач із часом зміни (щоб синхронізація не повертала зняті позначки). */
+export function toggleFav(id: string) {
+  store.update(d => { const f = (d.vfav ??= {}); f[id] = { on: !f[id]?.on, at: new Date().toISOString() }; });
+}
+/** Додати слова в особистий словник (якщо їх там ще немає). */
+export function addWords(ids: string[]) {
+  store.update(d => { for (const id of ids) if (!d.words[id]) d.words[id] = { added: today(), box: 0, due: today() }; });
+}
 
 /** Отримати нагороду щоденної місії (один раз на день). */
 export function claimMission(id: string, xp: number, title: string) {
