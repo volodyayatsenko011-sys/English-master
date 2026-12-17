@@ -208,6 +208,7 @@ export function Summary({ results, total, onExit, finishLabel }: { results: Resu
                 <p className="mt-1 text-sm"><span className="text-rose-600 dark:text-rose-300">{t('exercises.tvoia_vidpovid')} {r.given || '—'}</span></p>
                 <p className="text-sm"><span className="text-emerald-700 dark:text-emerald-300">{t('exercises.pravylno_2')} {rightAnswer(r.item)}</span></p>
                 {r.item.why && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{r.item.why}</p>}
+                <a href={`/teacher?q=${encodeURIComponent(t('ai.ask_why', { task: prompt(r.item), given: r.given || '—', right: rightAnswer(r.item) }))}`} className="mt-2 inline-block text-sm font-bold text-[#F5D77A] underline">{t('ai.ask_link')}</a>
               </div>
             ))}
           </div>

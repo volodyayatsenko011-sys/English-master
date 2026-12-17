@@ -41,6 +41,7 @@ export function Stats() {
     ['Writing', WRITING.filter(tx => d.done[tx.id] != null).length, WRITING.length],
     [t('stats.hramatyka'), GRAMMAR.filter(tx => (d.done[`g-${tx.id}`] ?? 0) >= 70).length, GRAMMAR.length],
     [t('stats.verbs'), masteredCount(d), VERBS.length],
+    [t('stats.ai_sessions'), Math.min(d.ai?.sessions ?? 0, 10), 10],
     [t('stats.slova'), learned, WORDS.length],
   ];
 

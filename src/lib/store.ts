@@ -28,14 +28,16 @@ export interface UserData {
   days: Record<string, Day>;
   trophies?: Record<string, string>;   // id трофея → дата отримання
   claims?: Record<string, string[]>;   // дата → отримані нагороди щоденних місій
+  mistakes?: Record<string, { n: number; last: string; wrong: string; right: string }>; // повторювані помилки (AI-аналіз): тег → лічильник
+  ai?: { sessions: number; best: number }; // AI-розмови: завершені сесії, найкраща оцінка
   history: { at: string; text: string }[];
   placement?: { level: string; at: string };
   done: Record<string, number>; // reading / listening / writing / grammar-практика: id -> найкращий %
 }
 
 /** Статистика дня (поля, крім xp/ex, додано для щоденних місій; старі дані сумісні). */
-export interface Day { xp: number; ex: number; ok?: number; lessons?: number; reviews?: number; sets?: number; tests?: number; matches?: number; wins?: number; verbs?: number }
-export type DayCounter = 'ok' | 'lessons' | 'reviews' | 'sets' | 'tests' | 'matches' | 'wins' | 'verbs';
+export interface Day { xp: number; ex: number; ok?: number; lessons?: number; reviews?: number; sets?: number; tests?: number; matches?: number; wins?: number; verbs?: number; ai?: number }
+export type DayCounter = 'ok' | 'lessons' | 'reviews' | 'sets' | 'tests' | 'matches' | 'wins' | 'verbs' | 'ai';
 
 export interface ProgressRepository {
   load(): UserData | null;

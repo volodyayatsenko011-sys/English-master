@@ -149,6 +149,9 @@ export function merge(a: UserData, b: UserData): UserData {
   }
   out.trophies = { ...(b.trophies ?? {}) };
   for (const [k, v] of Object.entries(a.trophies ?? {})) if (!out.trophies[k] || v < out.trophies[k]) out.trophies[k] = v;
+  out.mistakes = { ...(b.mistakes ?? {}) };
+  for (const [k, v] of Object.entries(a.mistakes ?? {})) { const o = out.mistakes[k]; out.mistakes[k] = !o || v.n > o.n ? v : o; }
+  out.ai = { sessions: Math.max(a.ai?.sessions ?? 0, b.ai?.sessions ?? 0), best: Math.max(a.ai?.best ?? 0, b.ai?.best ?? 0) };
   out.claims = { ...(b.claims ?? {}) };
   for (const [k, v] of Object.entries(a.claims ?? {})) out.claims[k] = [...new Set([...(out.claims[k] ?? []), ...v])];
   out.words = { ...b.words };
@@ -255,3 +258,6 @@ export function initCloud() {
   addEventListener('online', () => sync());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
 }
+
+/** Токен поточної сесії (для власних серверних функцій, напр. /api/teacher). */
+export const accessToken = () => token();
