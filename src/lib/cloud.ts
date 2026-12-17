@@ -152,6 +152,13 @@ export function merge(a: UserData, b: UserData): UserData {
   out.mistakes = { ...(b.mistakes ?? {}) };
   for (const [k, v] of Object.entries(a.mistakes ?? {})) { const o = out.mistakes[k]; out.mistakes[k] = !o || v.n > o.n ? v : o; }
   out.ai = { sessions: Math.max(a.ai?.sessions ?? 0, b.ai?.sessions ?? 0), best: Math.max(a.ai?.best ?? 0, b.ai?.best ?? 0) };
+  if (a.game || b.game) {
+    const ga = a.game ?? { nodes: {}, hearts: 5, heartsAt: '', runs: [] }, gb = b.game ?? { nodes: {}, hearts: 5, heartsAt: '', runs: [] };
+    const nodes = { ...gb.nodes };
+    for (const [k, v] of Object.entries(ga.nodes)) { const o = nodes[k]; nodes[k] = !o ? v : { stars: Math.max(o.stars, v.stars), best: Math.max(o.best, v.best), at: o.at > v.at ? o.at : v.at, runs: Math.max(o.runs, v.runs) }; }
+    const later = (ga.heartsAt || '') >= (gb.heartsAt || '') ? ga : gb; // енергія — з пристрою, де вона змінювалась останньою
+    out.game = { nodes, hearts: later.hearts, heartsAt: later.heartsAt, runs: [...new Set([...gb.runs, ...ga.runs])].slice(-200) };
+  }
   out.claims = { ...(b.claims ?? {}) };
   for (const [k, v] of Object.entries(a.claims ?? {})) out.claims[k] = [...new Set([...(out.claims[k] ?? []), ...v])];
   out.words = { ...b.words };

@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/play-:node([^/.]+)",
+      "destination": "/p/play.html"
+    },
+    {
       "source": "/:page([^/.]+)",
       "destination": "/p/:page.html"
     }

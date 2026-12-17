@@ -56,7 +56,7 @@ export function GameFx() {
       <div className="pointer-events-none fixed inset-x-0 top-20 z-50 flex flex-col items-center gap-1" aria-live="polite">
         {floats.map(f => <span key={f.id} className="fx-xp font-display text-2xl font-black text-[#F5D77A] drop-shadow-[0_2px_10px_rgba(212,175,55,.8)]">+{f.n} XP</span>)}
       </div>
-      <div className="fixed inset-x-3 z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-5" style={{ top: 'calc(64px + env(safe-area-inset-top))' }} aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-3 z-[55] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-5" style={location.pathname.startsWith('/play-') ? { bottom: 'calc(120px + env(safe-area-inset-bottom))' } : { top: 'calc(64px + env(safe-area-inset-top))' }} aria-live="polite">
         {toasts.map(tx => (
           <div key={tx.id} role="status" className="fx-toast flex w-full max-w-sm items-center gap-3 rounded-2xl border bg-[#0d0d0d]/95 p-3 text-white shadow-2xl backdrop-blur" style={{ borderColor: tx.color }}>
             <span className={cx('grid h-12 w-12 shrink-0 place-items-center rounded-xl font-display text-lg font-black text-black', tx.kind === 'trophy' && 'fx-spin-in')} style={{ background: `linear-gradient(135deg, #fff8dc, ${tx.color})` }}>{tx.icon}</span>
@@ -64,7 +64,8 @@ export function GameFx() {
           </div>
         ))}
       </div>
-      {levelUp && (
+      {/* під час уроку-гри вікно рівня відкладається, щоб не заважати відповідати */}
+      {levelUp && !location.pathname.startsWith('/play-') && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-black/80 p-6 backdrop-blur-sm" onClick={() => setLevelUp(null)} role="dialog" aria-label={t('gameFx.novyi_riven')}>
           <div className="fx-levelup relative w-full max-w-sm rounded-[2rem] border border-[#D4AF37] bg-gradient-to-b from-[#231a06] to-[#080808] p-8 text-center text-white shadow-[0_0_80px_-10px_rgba(212,175,55,.8)]">
             <div className="fx-rays pointer-events-none absolute inset-0 rounded-[2rem]" />

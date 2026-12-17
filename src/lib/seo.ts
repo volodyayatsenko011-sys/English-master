@@ -13,6 +13,7 @@ const SECTIONS: Record<string, [string, string]> = {
   grammar: [t('seo.akademiia_hramatyky_anhliiskoi'), t('seo.usia_hramatyka_anhliiskoi_ukrainskoiu')],
   verbs: [t('seo.verbs_title'), t('seo.verbs_desc')],
   teacher: [t('seo.teacher_title'), t('seo.teacher_desc')],
+  play: [t('gm.play_title'), t('gm.map_intro')],
   search: [t('seo.search_title'), t('seo.search_desc')],
   dict: [t('seo.anhliiskyi_slovnyk_z_vymovoiu'), t('seo.tematychnyi_slovnyk_anhliiskoi_z')],
   practice: [t('seo.vpravy_z_anhliiskoi_onlain'), t('seo.pereklad_rechen_skladannia_rechen')],
@@ -44,7 +45,7 @@ function setMeta(sel: string, attr: string, value: string) {
 /** Основний (канонічний) домен. Canonical завжди вказує сюди, навіть на *.vercel.app. */
 export const SITE_URL = 'https://www.english-masters.com.ua';
 /** Особисті та службові сторінки: не індексуються (noindex) і не потрапляють у sitemap. */
-export const PRIVATE = new Set(['progress', 'trophies', 'stats', 'teacher', 'search', 'league', 'world']);
+export const PRIVATE = new Set(['progress', 'trophies', 'stats', 'teacher', 'search', 'league', 'world', 'play']);
 
 /** Заголовок, опис і чи можна індексувати сторінку (спільно для браузера і пререндеру під час збірки). */
 export function metaFor(head: string, arg: string): { title: string; desc: string; index: boolean; path: string } {

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { go } from '../lib/nav';
 import { useData, today, setSettings } from '../lib/store';
 import { courseStats, currentLevel, nextLessons, weakTopics, wordStats, levelStats } from '../lib/progress';
@@ -6,127 +6,134 @@ import { MODULES } from '../data/course';
 import { cx, fmtDate } from '../lib/util';
 import { Card } from '../components/ui';
 import { SaveProgressBanner } from '../components/Account';
-import { PlayerHero, DailyMissions, useRankedMe } from '../components/Player';
+import { DailyMissions, useRankedMe } from '../components/Player';
+import { nextNode, worldOfUnit, unitOf, unitMastery } from '../game/journey';
+import { hearts, weeklies, weekClaims, claimWeekly, chestReady, openChest, CHEST_XP, MAX_HEARTS } from '../game/state';
+import { fx } from '../game/fx';
+import { JourneyPreview } from './Journey';
+import { nodeTitle, GoldBtn } from './Play';
+import { levelInfo, levelTitle } from '../lib/game';
+import { totalXp, streak } from '../lib/progress';
+import { LEAGUES, currentLeague, weekXp } from '../lib/league';
 import { TROPHIES, RARITY } from '../lib/game';
 import { TierEmblem } from '../components/RankBadge';
 import { LEVELS } from '../types';
 import { t, locale } from '../i18n';
 
-/** Лобі гравця: як головний екран ігрового лаунчера. */
+/** Ігровий екран: головне — шлях і кнопка «Продовжити», далі місії, виклики, нагороди, ліга. */
 export function Home() {
   const d = useData();
   const me = useRankedMe();
-  const cs = courseStats(d);
-  const lvl = currentLevel(d);
+  const cur = nextNode(d);
+  const world = cur ? worldOfUnit(cur.unit) : undefined;
+  const unit = cur ? unitOf(cur.unit) : undefined;
+  const xp = totalXp(d);
+  const l = levelInfo(xp);
   const day = d.days[today()] ?? { xp: 0, ex: 0 };
   const goal = d.settings.dailyGoal;
-  const ws = wordStats(d);
-  const next = nextLessons(d, 3);
-  const weak = weakTopics(d).slice(0, 3);
-  const isNew = d.history.length === 0 && !d.placement;
+  const en = useHearts();
+  const lg = currentLeague();
   const recent = TROPHIES.filter(tx => d.trophies?.[tx.id]).sort((a, b) => (d.trophies![b.id] > d.trophies![a.id] ? 1 : -1)).slice(0, 4);
+  const goalPct = Math.min(100, Math.round((day.xp / goal) * 100));
 
   return (
     <div className="space-y-5">
-      <PlayerHero />
-      <SaveProgressBanner />
-
-      {/* Головні дії */}
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={t('home.pochaty_hru')}>
-        <PlayCard primary href={next[0] ? `/lesson-${next[0].id}` : '/course'} kicker={isNew ? t('home.pochny_tut') : t('home.kampaniia')} title={next[0] ? next[0].title : t('home.kampaniiu_proideno')}
-          sub={next[0] ? t('home.misiia', { level: next[0].level, title: MODULES.find(m => m.id === next[0].module)?.title }) : t('home.chekai_novykh_etapiv')} icon="▶" />
-        <PlayCard href="/ranked" kicker={t('home.ranked_arena')} title={me ? `${me.player.elo} ELO` : t('home.reitynhovi_matchi')} sub={me ? t('home.peremoh_svit', { wins: me.player.wins, v1: me.position ? '#' + me.position : '—' }) : t('home.ai_boty_i_pvp')}
-          icon={me ? <TierEmblem tier={me.tier} size={40} title={me.position && me.position <= 3 ? me.position : null} /> : '⚔'} />
-        <PlayCard href="/practice" kicker={t('home.trenuvannia')} title={t('home.shvydka_hra')} sub={t('home.8_rezhymiv_novi_zavdannia')} icon="⚡" />
-        <PlayCard href="/dict" kicker={t('home.kolektsiia_sliv')} title={ws.due.length ? t('home.sliv_na_povtorennia', { count: ws.due.length }) : t('home.u_kolektsii', { saved: ws.saved })} sub={t('home.vyvcheno', { learned: ws.learned })} icon="◆" />
+      {/* Статус гравця */}
+      <section className="grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label={t('gm.status')}>
+        <a href="/progress" className="col-span-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#141414] p-3 sm:col-span-1 sm:flex-col sm:items-start">
+          <span className="grid h-10 w-10 shrink-0 place-items-center font-display font-black text-black" style={{ clipPath: 'polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)', background: 'linear-gradient(#F5D77A,#B8962B)' }}>{l.level}</span>
+          <span className="min-w-0 flex-1 sm:w-full"><span className="block text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">{levelTitle(l.level)}</span>
+            <span className="mt-1 block h-2 overflow-hidden rounded-full bg-white/10"><span className="fx-bar block h-full rounded-full bg-[#D4AF37]" style={{ width: `${Math.max(3, l.pct)}%` }} /></span>
+            <span className="mt-0.5 block text-[11px] text-white/50">{l.into}/{l.need} XP</span></span>
+        </a>
+        <Chip icon="🔥" v={streak(d)} k={t('gm.streak')} />
+        <Chip icon="⚡" v={`${en.n}/${MAX_HEARTS}`} k={en.n < MAX_HEARTS ? t('gm.energy_next', { min: Math.ceil(en.nextIn / 60000) }) : t('gm.energy_full')} />
+        <Chip icon="🎯" v={`${goalPct}%`} k={t('gm.goal_xp', { xp: day.xp, goal })} />
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="space-y-5">
-          <DailyMissions />
-
-          {/* Етапи прогресу */}
-          <section className="rounded-3xl border border-white/10 bg-[#141414] p-5">
-            <div className="mb-4 flex items-end justify-between gap-2">
-              <div><p className="text-xs font-bold uppercase tracking-[.25em] text-[#D4AF37]">{t('home.kampaniia')}</p><h2 className="text-2xl font-black">{t('home.etapy_prohresu')}</h2></div>
-              <a href="/course" className="text-sm font-bold text-[#F5D77A]">{t('home.karta')}</a>
-            </div>
-            <ol className="grid grid-cols-7 gap-1.5">
-              {LEVELS.map(l => {
-                const st = levelStats(d, l);
-                const open = st.total > 0;
-                const cur = l === lvl;
-                return (
-                  <li key={l} className="text-center">
-                    <div className={cx('mx-auto grid aspect-square w-full max-w-14 place-items-center rounded-xl border font-display text-sm font-black', st.total && st.passed === st.total ? 'border-[#D4AF37] bg-gradient-to-b from-[#F5D77A] to-[#B8962B] text-black' : cur ? 'fx-glow border-[#F5D77A] bg-[#D4AF37]/15 text-[#F5D77A]' : open ? 'border-[#D4AF37]/40 text-[#D4AF37]' : 'border-white/10 text-white/25')}>{open ? l : '🔒'}</div>
-                    <div className="mx-auto mt-1.5 h-1 max-w-14 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-[#D4AF37]" style={{ width: `${st.pct}%` }} /></div>
-                    <p className="mt-1 text-[10px] font-bold text-white/45">{open ? `${st.passed}/${st.total}` : l}</p>
-                  </li>
-                );
-              })}
-            </ol>
-            <p className="mt-3 text-sm text-white/55">{t('home.proideno_misii')} <b className="text-white">{cs.passed}/{cs.total}</b>  {t('home.potochnyi_riven')} <b className="text-[#F5D77A]">{lvl}</b>{t('home.etapy_a2_c2_vidkryiutsia')}</p>
-          </section>
-
-          {/* Рекомендації */}
-          {(weak.length > 0 || next.length > 1) && (
-            <section className="rounded-3xl border border-white/10 bg-[#141414] p-5">
-              <h2 className="mb-3 text-xl font-black">{t('home.rekomendovano_tobi')}</h2>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {next.slice(1).map(l => (
-                  <a key={l.id} href={`/lesson-${l.id}`} className="rounded-2xl border border-white/10 bg-black/30 p-3 transition hover:border-[#D4AF37]/60">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#D4AF37]">{t('home.misiia_2')} {l.level}</p><p className="font-bold">{l.title}</p><p className="text-xs text-white/55">{l.goal}</p>
-                  </a>
-                ))}
-                {weak.map(w => (
-                  <a key={w.id} href={`/topic-${w.id}`} className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-3 transition hover:border-amber-400">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400">{t('home.slabka_navychka')} {Math.round(w.acc * 100)}%</p><p className="font-bold">{w.topic!.title}</p><p className="text-xs text-white/55">{t('home.povtory_poiasnennia_i_proidy')}</p>
-                  </a>
-                ))}
-              </div>
-            </section>
-          )}
+      {/* Поточна зона і «Продовжити» */}
+      <section className="clip-hud hud-grid relative overflow-hidden border border-[#D4AF37]/50 bg-gradient-to-br from-[#2a1f06] via-[#120e04] to-[#080808] p-5 sm:p-7">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#D4AF37]/20 blur-3xl" />
+        <p className="relative text-[11px] font-black uppercase tracking-[.3em] text-[#D4AF37]">{world ? `${t('gm.world_n', { n: world.n })} · ${t(`gm.world_${world.level}`)}` : t('gm.all_done')}</p>
+        <h1 className="relative font-display text-3xl font-black leading-tight sm:text-4xl">{unit ? `${t('gm.unit_n', { n: unit.n })}: ${unit.module.title}` : t('gm.map_title')}</h1>
+        {unit && <p className="relative mt-1 text-sm text-white/60">{t('gm.unit_mastery', { pct: unitMastery(d, unit).pct })}</p>}
+        <div className="relative mt-5"><JourneyPreview /></div>
+        <div className="relative mt-5 flex flex-wrap items-center gap-3">
+          {cur ? <GoldBtn onClick={() => go(`play-${cur.id.replace(':', '-')}`)}>▶ {t('gm.continue_learning')}</GoldBtn> : <GoldBtn onClick={() => go('course')}>{t('gm.to_map')}</GoldBtn>}
+          <div className="min-w-0"><p className="truncate font-bold">{cur ? nodeTitle(cur) : ''}</p><a href="/course" className="text-sm font-bold text-[#F5D77A] underline">{t('gm.open_map')}</a></div>
         </div>
+      </section>
 
-        <div className="space-y-5">
-          {/* Щоденна ціль */}
-          <section className="rounded-3xl border border-white/10 bg-[#141414] p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div><p className="text-xs font-bold uppercase tracking-[.25em] text-[#D4AF37]">{t('home.shchodenna_tsil')}</p><p className="font-display text-3xl font-black tabular-nums">{day.xp}<span className="text-lg text-white/45"> / {goal} XP</span></p></div>
-              <div className="flex gap-1" role="group" aria-label={t('home.tsil_na_den')}>
-                {[20, 30, 50, 80].map(g => <button key={g} onClick={() => setSettings({ dailyGoal: g })} className={cx('min-h-10 min-w-10 rounded-lg text-sm font-bold', g === goal ? 'bg-[#D4AF37] text-black' : 'bg-white/5 text-white/60')}>{g}</button>)}
-              </div>
-            </div>
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10"><div className="fx-bar h-full rounded-full bg-gradient-to-r from-[#8C6D1A] via-[#D4AF37] to-[#F5D77A]" style={{ width: `${Math.min(100, (day.xp / goal) * 100)}%` }} /></div>
-            <p className="mt-2 text-sm text-white/60">{day.xp >= goal ? t('home.tsil_vykonano') : t('home.shche_xp_vidpovidei_sohodni', { v0: goal - day.xp, ex: day.ex })}</p>
-            <p className="mt-1 text-xs text-white/40">{t('home.2_xp_za_pravylnu')}</p>
-          </section>
+      <SaveProgressBanner />
 
-          {/* Останні трофеї */}
-          <section className="rounded-3xl border border-white/10 bg-[#141414] p-5">
-            <div className="mb-3 flex items-end justify-between"><h2 className="text-xl font-black">{t('home.trofei')}</h2><a href="/trophies" className="text-sm font-bold text-[#F5D77A]">{Object.keys(d.trophies ?? {}).length}/{TROPHIES.length} →</a></div>
-            {recent.length === 0 ? <p className="text-sm text-white/55">{t('home.proidy_pershu_misiiu_shchob')}</p> : (
-              <div className="grid grid-cols-4 gap-2">{recent.map(tx => (
-                <a key={tx.id} href="/trophies" title={tx.title} className="rounded-2xl border p-2 text-center" style={{ borderColor: RARITY[tx.rarity].color + '66' }}>
-                  <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl font-display text-sm font-black text-black" style={{ background: `linear-gradient(135deg,#fff8dc,${RARITY[tx.rarity].color})` }}>{tx.icon}</span>
-                  <span className="mt-1 block truncate text-[10px] font-bold text-white/70">{tx.title}</span>
-                </a>
-              ))}</div>
-            )}
-          </section>
-
-          <CalendarCard />
-
-          <section className="rounded-3xl border border-white/10 bg-[#141414] p-5">
-            <div className="mb-3 flex items-end justify-between"><h2 className="text-xl font-black">{t('home.zhurnal_aktyvnosti')}</h2><a href="/stats" className="text-sm font-bold text-[#F5D77A]">{t('home.statystyka')}</a></div>
-            {d.history.length === 0 ? <p className="text-sm text-white/55">{t('home.tut_z_iavliatsia_proideni')}</p>
-              : <ul className="space-y-2">{d.history.slice(0, 6).map((h, i) => (
-                  <li key={i} className="flex justify-between gap-3 text-sm"><span className="min-w-0 text-white/85">{h.text}</span><span className="shrink-0 text-white/40">{fmtDate(h.at)}</span></li>
-                ))}</ul>}
-          </section>
-        </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <DailyMissions />
+        <Weekly />
       </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <a href="/league" className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#141414] p-4 hover:border-[#D4AF37]/50">
+          <span className="text-3xl">🏆</span><span className="min-w-0 flex-1"><span className="block text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">{t('gm.league_pos')}</span>
+            <span className="block font-bold">{lg != null ? LEAGUES[lg].name : t('gm.league_signin')}</span><span className="text-xs text-white/50">{t('gm.week_xp_n', { xp: weekXp(d) })}</span></span>
+        </a>
+        <a href="/ranked" className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#141414] p-4 hover:border-[#D4AF37]/50">
+          {me ? <TierEmblem tier={me.tier} size={44} /> : <span className="text-3xl">⚔</span>}
+          <span className="min-w-0 flex-1"><span className="block text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">Ranked</span>
+            <span className="block font-bold">{me ? `${me.player.elo} ELO` : t('home.ai_boty_i_pvp')}</span><span className="text-xs text-white/50">{me ? t('home.peremoh_svit', { wins: me.player.wins, v1: me.position ? `#${me.position}` : '—' }) : t('home.reitynhovi_matchi')}</span></span>
+        </a>
+      </div>
+
+      <section className="rounded-3xl border border-white/10 bg-[#141414] p-5">
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-black">{t('home.trofei')}</h2><a href="/trophies" className="text-sm font-bold text-[#F5D77A]">{t('gm.all')} →</a></div>
+        {recent.length === 0 ? <p className="text-sm text-white/55">{t('home.proidy_pershu_misiiu_shchob')}</p> : (
+          <div className="grid grid-cols-4 gap-2">{recent.map(tx => (
+            <a key={tx.id} href="/trophies" className="flex flex-col items-center text-center"><span className="grid h-12 w-12 place-items-center font-display font-black text-black" style={{ background: `linear-gradient(180deg, ${RARITY[tx.rarity].color}, #8C6D1A)`, clipPath: 'polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)' }}>{tx.icon}</span><span className="mt-1 line-clamp-2 text-[11px] font-bold leading-tight">{tx.title}</span></a>
+          ))}</div>
+        )}
+      </section>
     </div>
+  );
+}
+
+function Chip({ icon, v, k }: { icon: string; v: string | number; k: string }) {
+  return <div className="flex min-w-0 items-center gap-1.5 rounded-2xl border border-white/10 bg-[#141414] p-2.5 sm:gap-2 sm:p-3"><span className="text-xl sm:text-2xl" aria-hidden>{icon}</span><span className="min-w-0"><span className="block font-display text-lg font-black tabular-nums sm:text-xl">{v}</span><span className="line-clamp-2 block text-[10px] leading-tight text-white/50 sm:text-[11px]">{k}</span></span></div>;
+}
+
+/** Енергія з таймером відновлення (оновлюється щохвилини). */
+function useHearts() {
+  const d = useData();
+  const [, tick] = useState(0);
+  useEffect(() => { const i = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(i); }, []);
+  return hearts(d);
+}
+
+function Weekly() {
+  const d = useData();
+  const ws = weeklies(d);
+  const got = weekClaims(d);
+  const [opened, setOpened] = useState(false);
+  const all = ws.every(w => got.includes(w.id));
+  return (
+    <section className="rounded-3xl border border-white/10 bg-[#141414] p-5">
+      <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-black">{t('gm.weekly')}</h2><span className="text-xs text-white/45">{t('gm.weekly_reset')}</span></div>
+      <ul className="space-y-3">{ws.map(w => {
+        const done = w.value >= w.goal, claimed = got.includes(w.id);
+        return (
+          <li key={w.id} className="flex items-center gap-3">
+            <span className="min-w-0 flex-1"><span className="flex justify-between gap-2 text-sm"><b className="truncate">{w.title}</b><span className="shrink-0 tabular-nums text-white/55">{Math.min(w.value, w.goal)}/{w.goal}</span></span>
+              <span className="text-xs text-white/50">{w.desc}</span>
+              <span className="mt-1 block h-2 overflow-hidden rounded-full bg-white/10"><span className="fx-bar block h-full rounded-full bg-[#D4AF37]" style={{ width: `${Math.min(100, (w.value / w.goal) * 100)}%` }} /></span></span>
+            {claimed ? <span className="w-16 shrink-0 text-center text-sm font-black text-[#D4AF37]">✓</span>
+              : <button disabled={!done} onClick={() => claimWeekly(w.id)} className="min-h-10 w-16 shrink-0 rounded-xl bg-[#D4AF37] text-sm font-black text-black disabled:bg-white/10 disabled:text-white/40">+{w.xp}</button>}
+          </li>
+        );
+      })}</ul>
+      <div className={cx('mt-4 flex items-center gap-3 rounded-2xl border p-3', chestReady(d) ? 'fx-glow border-[#F5D77A] bg-[#D4AF37]/10' : 'border-white/10')}>
+        <span className={cx('text-4xl', opened && 'fx-levelup')} aria-hidden>{got.includes('chest') || opened ? '🔓' : '🎁'}</span>
+        <span className="min-w-0 flex-1"><b className="block">{t('gm.chest')}</b><span className="text-xs text-white/55">{got.includes('chest') ? t('gm.chest_done') : all ? t('gm.chest_ready', { xp: CHEST_XP }) : t('gm.chest_hint', { xp: CHEST_XP })}</span></span>
+        {chestReady(d) && <button onClick={() => { if (openChest()) { setOpened(true); fx.win(); } }} className="min-h-11 rounded-xl bg-gradient-to-b from-[#F5D77A] to-[#D4AF37] px-4 font-black text-black">{t('gm.open')}</button>}
+      </div>
+    </section>
   );
 }
 

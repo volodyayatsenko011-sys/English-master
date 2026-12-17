@@ -12,6 +12,7 @@ export interface Settings {
   dailyGoal: number; // XP на день
   name: string;
   avatar?: string; // емблема аватара (components/Player AVATARS)
+  sound?: boolean; // звуки в уроках (за замовчуванням увімкнено)
   lang?: 'uk' | 'ru' | 'en'; // мова інтерфейсу і пояснень (src/i18n)
   langAt?: string; // коли мову змінено — для розв'язання конфліктів синхронізації
 }
@@ -30,14 +31,22 @@ export interface UserData {
   claims?: Record<string, string[]>;   // дата → отримані нагороди щоденних місій
   mistakes?: Record<string, { n: number; last: string; wrong: string; right: string }>; // повторювані помилки (AI-аналіз): тег → лічильник
   ai?: { sessions: number; best: number }; // AI-розмови: завершені сесії, найкраща оцінка
+  game?: GameState; // ігровий шлях: результати вузлів, енергія, захист від повторних нагород
   history: { at: string; text: string }[];
   placement?: { level: string; at: string };
   done: Record<string, number>; // reading / listening / writing / grammar-практика: id -> найкращий %
 }
 
+/** Стан ігрового шляху (src/game). */
+export interface GameState {
+  nodes: Record<string, { stars: number; best: number; at: string; runs: number }>;
+  hearts: number; heartsAt: string; // енергія і момент останньої зміни (для відновлення)
+  runs: string[];                   // id завершених спроб — повторна нагорода за ту саму спробу неможлива
+}
+
 /** Статистика дня (поля, крім xp/ex, додано для щоденних місій; старі дані сумісні). */
-export interface Day { xp: number; ex: number; ok?: number; lessons?: number; reviews?: number; sets?: number; tests?: number; matches?: number; wins?: number; verbs?: number; ai?: number }
-export type DayCounter = 'ok' | 'lessons' | 'reviews' | 'sets' | 'tests' | 'matches' | 'wins' | 'verbs' | 'ai';
+export interface Day { xp: number; ex: number; ok?: number; lessons?: number; reviews?: number; sets?: number; tests?: number; matches?: number; wins?: number; verbs?: number; ai?: number; perfect?: number; boss?: number; review?: number }
+export type DayCounter = 'ok' | 'lessons' | 'reviews' | 'sets' | 'tests' | 'matches' | 'wins' | 'verbs' | 'ai' | 'perfect' | 'boss' | 'review';
 
 export interface ProgressRepository {
   load(): UserData | null;

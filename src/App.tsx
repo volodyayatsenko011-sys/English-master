@@ -4,7 +4,7 @@ import { cx, stopSpeak } from './lib/util';
 import { currentRoute, interceptLinks, NAV_EVENT } from './lib/nav';
 import { pageMeta } from './lib/seo';
 import { Home } from './pages/Home';
-import { Course, LessonPage } from './pages/Course';
+import { LessonPage } from './pages/Course';
 import { Grammar, TopicPage } from './pages/Grammar';
 import { Dictionary } from './pages/Dictionary';
 import { Practice } from './pages/Practice';
@@ -15,6 +15,8 @@ import { Profile } from './pages/Profile';
 import { League } from './pages/League';
 import { Ranked } from './pages/Ranked';
 import { World } from './pages/World';
+import { Journey } from './pages/Journey';
+import { Play } from './pages/Play';
 import { Verbs } from './pages/Verbs';
 import { Teacher } from './pages/Teacher';
 import { Search } from './pages/Search';
@@ -96,7 +98,8 @@ export function App() {
 
   let page;
   switch (head) {
-    case 'course': page = <Course />; break;
+    case 'course': page = <Journey />; break;
+    case 'play': page = <Play id={arg} />; break;
     case 'lesson': page = <LessonPage id={arg} />; break;
     case 'grammar': page = <Grammar />; break;
     case 'verbs': page = <Verbs />; break;
