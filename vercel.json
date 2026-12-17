@@ -76,5 +76,10 @@
       "destination": "https://www.english-masters.com.ua/:path",
       "permanent": true
     }
-  ]
+  ],
+  "functions": {
+    "api/teacher.ts": {
+      "maxDuration": 60
+    }
+  }
 }

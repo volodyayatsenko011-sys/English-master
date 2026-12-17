@@ -95,8 +95,10 @@ function Chat({ onError, onUsage, initial }: Common & { initial: string }) {
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [msgs.length, busy]);
 
+  const sending = useRef(false); // захист від подвійного надсилання (два тапи до перемальовування)
   const send = async (text: string) => {
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy || sending.current) return;
+    sending.current = true;
     const next = [...msgs, { role: 'user' as const, content: text.trim() }];
     setMsgs(next); setVal(''); setBusy(true); setError(null);
     try {
@@ -104,7 +106,7 @@ function Chat({ onError, onUsage, initial }: Common & { initial: string }) {
       const all = [...next, { role: 'assistant' as const, content: r.data.reply }];
       setMsgs(all); saveChat(all); onUsage(r.usage);
     } catch (e) { setError(onError(e)); setMsgs(msgs); setVal(text); }
-    setBusy(false);
+    setBusy(false); sending.current = false;
   };
   const starters = [t('ai.starter1'), t('ai.starter2'), t('ai.starter3'), t('ai.starter4')];
 
@@ -118,7 +120,7 @@ function Chat({ onError, onUsage, initial }: Common & { initial: string }) {
           </div>
         )}
         {msgs.map((m, i) => (
-          <div key={i} className={cx('max-w-[92%] rounded-2xl px-4 py-3', m.role === 'user' ? 'ml-auto bg-[#D4AF37] text-black' : 'border border-white/10 bg-black/40')}>
+          <div key={i} className={cx('max-w-[92%] min-w-0 rounded-2xl px-4 py-3 [overflow-wrap:anywhere]', m.role === 'user' ? 'ml-auto bg-[#D4AF37] text-black' : 'border border-white/10 bg-black/40')}>
             {m.role === 'user' ? <p className="whitespace-pre-wrap">{m.content}</p> : <Prose text={m.content} />}
           </div>
         ))}
@@ -246,7 +248,7 @@ function Talk({ onError, onUsage }: Common) {
       <div className="flex-1 space-y-3" aria-live="polite">
         {msgs.map((m, i) => (
           <div key={i} className={cx('max-w-[92%]', m.role === 'user' && 'ml-auto')}>
-            <p className={cx('rounded-2xl px-4 py-3', m.role === 'user' ? 'bg-[#D4AF37] text-black' : 'border border-white/10 bg-black/40')}>{m.content}</p>
+            <p className={cx('rounded-2xl px-4 py-3 [overflow-wrap:anywhere]', m.role === 'user' ? 'bg-[#D4AF37] text-black' : 'border border-white/10 bg-black/40')}>{m.content}</p>
             {fixes[i] && <details className="mt-1 text-sm"><summary className="cursor-pointer text-amber-300">✎ {t('ai.talk_fixes', { n: fixes[i].length })}</summary><Fixes list={fixes[i]} /></details>}
           </div>
         ))}

@@ -15,12 +15,13 @@ export interface Feedback { summary: string; score: number; strengths: string[];
 export interface Usage { used: number; limit: number }
 
 export class AiError extends Error {
-  constructor(public code: string, public usage?: Usage) { super(code); }
-  /** Людське повідомлення мовою інтерфейсу. */
+  constructor(public code: string, public usage?: Usage, public http?: number) { super(code); }
+  /** Людське повідомлення мовою інтерфейсу (+ технічний код, щоб помилку можна було діагностувати). */
   get text() {
     const k = `ai.err_${this.code}`;
     const s = t(k, this.usage ? { used: this.usage.used, limit: this.usage.limit } : undefined);
-    return s === k ? t('ai.err_upstream') : s;
+    const tag = ['signin', 'limit', 'network', 'bad_request'].includes(this.code) ? '' : ` [${this.code}${this.http ? ' · HTTP ' + this.http : ''}]`;
+    return (s === k ? t('ai.err_upstream') : s) + tag;
   }
 }
 
@@ -58,8 +59,9 @@ export async function ask<T>(mode: AiMode, payload: Record<string, unknown>): Pr
     });
   } catch { throw new AiError('network'); }
   let j: { ok?: boolean; error?: string; data?: T; usage?: Usage; used?: number; limit?: number } = {};
-  try { j = await res.json(); } catch { throw new AiError(res.status === 404 ? 'not_deployed' : 'upstream'); }
-  if (!res.ok || !j.ok) throw new AiError(j.error ?? 'upstream', j.limit ? { used: j.used ?? 0, limit: j.limit } : undefined);
+  // Не-JSON відповідь = збій самої серверної функції (а не AI): показуємо це чесно, з кодом HTTP
+  try { j = await res.json(); } catch { throw new AiError(res.status === 404 ? 'not_deployed' : 'server', undefined, res.status); }
+  if (!res.ok || !j.ok) throw new AiError(j.error ?? 'server', j.limit ? { used: j.used ?? 0, limit: j.limit } : undefined, res.status);
   return { data: j.data as T, usage: j.usage! };
 }
 
