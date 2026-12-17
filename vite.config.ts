@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { sitemapXml, robotsTxt } from './seo.routes';
+import { prerender } from './scripts/prerender';
 
 /**
  * Адреса сайту для canonical, Open Graph, sitemap.xml і robots.txt.
@@ -25,6 +26,13 @@ function seo(): Plugin {
       const pub = path.resolve(process.cwd(), 'public');
       fs.writeFileSync(path.join(pub, 'sitemap.xml'), sitemapXml(SITE_URL, today));
       fs.writeFileSync(path.join(pub, 'robots.txt'), robotsTxt(SITE_URL));
+    },
+    // Після збірки: окремий HTML для кожної сторінки (власні title/description/canonical/robots + текст)
+    closeBundle() {
+      const dist = path.resolve(process.cwd(), 'dist');
+      if (!fs.existsSync(path.join(dist, 'index.html'))) return;
+      const n = prerender(dist, SITE_URL);
+      console.log(`[seo] prerendered ${n} pages`);
     },
   };
 }

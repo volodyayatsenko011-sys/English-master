@@ -1,5 +1,5 @@
 // ===== SEO: заголовок, опис і canonical для кожної сторінки =====
-import { lessonById } from '../data/course';
+import { lessonById, MODULES } from '../data/course';
 import { topicById } from '../data/grammar';
 import { READING, WRITING } from '../data/skills';
 import { t } from '../i18n';
@@ -41,21 +41,41 @@ function setMeta(sel: string, attr: string, value: string) {
   el.setAttribute(attr, value);
 }
 
-export function pageMeta(head: string, arg: string) {
+/** Основний (канонічний) домен. Canonical завжди вказує сюди, навіть на *.vercel.app. */
+export const SITE_URL = 'https://www.english-masters.com.ua';
+/** Особисті та службові сторінки: не індексуються (noindex) і не потрапляють у sitemap. */
+export const PRIVATE = new Set(['progress', 'trophies', 'stats', 'teacher', 'search', 'league', 'world']);
+
+/** Заголовок, опис і чи можна індексувати сторінку (спільно для браузера і пререндеру під час збірки). */
+export function metaFor(head: string, arg: string): { title: string; desc: string; index: boolean; path: string } {
   let [title, desc] = SECTIONS[head] ?? SECTIONS.home;
-  if (head === 'lesson') { const l = lessonById(arg); if (l) { title = t('seo.urok_anhliiskoi', { title: l.title, level: l.level }); desc = l.goal; } }
-  if (head === 'topic') { const tx = topicById(arg); if (tx) { title = t('seo.hramatyka_anhliiskoi', { title: tx.title }); desc = tx.summary; } }
-  if (head === 'text') { const tx = READING.find(x => x.id === arg); if (tx) { title = t('seo.tekst_anhliiskoiu', { title: tx.title, level: tx.level }); desc = t('seo.tekst_dlia_chytannia_z'); } }
-  if (head === 'write') { const w = WRITING.find(x => x.id === arg); if (w) { title = t('seo.pysmo_anhliiskoiu', { title: w.title }); desc = w.task; } }
-  if (head === 'test') { title = arg === 'placement' ? t('seo.test_na_riven_anhliiskoi_2') : t('seo.test_z_anhliiskoi'); desc = SECTIONS.tests[1]; }
-  const full = `${title} | ${SITE}`;
+  let found = head === 'home' || (!!SECTIONS[head] && !arg);
+  if (head === 'lesson') { const l = lessonById(arg); if (l) { found = true; title = t('seo.urok_anhliiskoi', { title: l.title, level: l.level }); desc = l.goal; } }
+  if (head === 'topic') { const tx = topicById(arg); if (tx) { found = true; title = t('seo.hramatyka_anhliiskoi', { title: tx.title }); desc = tx.summary; } }
+  if (head === 'text') { const tx = READING.find(x => x.id === arg); if (tx) { found = true; title = t('seo.tekst_anhliiskoiu', { title: tx.title, level: tx.level }); desc = t('seo.tekst_dlia_chytannia_z'); } }
+  if (head === 'write') { const w = WRITING.find(x => x.id === arg); if (w) { found = true; title = t('seo.pysmo_anhliiskoiu', { title: w.title }); desc = w.task; } }
+  if (head === 'test') {
+    const mod = arg.startsWith('module-') ? MODULES.find(m => `module-${m.id}` === arg) : undefined;
+    const fin = /^final-(A0|A1)$/.exec(arg)?.[1];
+    if (arg === 'placement') { found = true; title = t('seo.test_na_riven_anhliiskoi_2'); desc = SECTIONS.tests[1]; }
+    else if (mod) { found = true; title = t('seo.test_module', { title: mod.title, level: mod.level }); desc = t('seo.test_module_desc', { title: mod.title }); }
+    else if (fin) { found = true; title = t('seo.test_final', { level: fin }); desc = t('seo.test_final_desc', { level: fin }); }
+  }
+  const path = head === 'home' ? '/' : `/${head}${arg ? `-${arg}` : ''}`;
+  return { title, desc, index: found && !PRIVATE.has(head), path };
+}
+
+export function pageMeta(head: string, arg: string) {
+  const m = metaFor(head, arg);
+  const full = `${m.title} | ${SITE}`;
   document.title = full;
-  const url = location.origin + location.pathname;
-  setMeta('meta[name="description"]', 'content', desc);
+  const url = SITE_URL + m.path;
+  setMeta('meta[name="description"]', 'content', m.desc);
+  setMeta('meta[name="robots"]', 'content', m.index ? 'index, follow' : 'noindex, follow');
   setMeta('link[rel="canonical"]', 'href', url);
   setMeta('meta[property="og:title"]', 'content', full);
-  setMeta('meta[property="og:description"]', 'content', desc);
+  setMeta('meta[property="og:description"]', 'content', m.desc);
   setMeta('meta[property="og:url"]', 'content', url);
   setMeta('meta[name="twitter:title"]', 'content', full);
-  setMeta('meta[name="twitter:description"]', 'content', desc);
+  setMeta('meta[name="twitter:description"]', 'content', m.desc);
 }

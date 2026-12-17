@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /progress
+Disallow: /api/
 
-Sitemap: https://english-master.vercel.app/sitemap.xml
+Sitemap: https://www.english-masters.com.ua/sitemap.xml
